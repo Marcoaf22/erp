@@ -4,30 +4,21 @@ Dado que apuntamos a un **alto volumen de clientes pequeños** al menor costo po
 
 A continuación, presento la arquitectura propuesta para habilitar esto en código sin arruinar el rendimiento.
 
-## User Review Required
+---
 
-> [!IMPORTANT]  
-> **Identificación del Cliente:** ¿Cómo sabrá el backend de qué "cliente/tenant" es la petición? La propuesta estándar B2B es: el usuario inicia sesión y se le devuelve un Token (JWT). Este token contiene encriptado su `tenantId`. En cada petición posterior (Angular), enviamos este token, y NestJS extrae el `tenantId` automáticamente sin que el Developer tenga que mandarlo por la URL manual. ¿Te parece bien este modelo transparente?
->
-> **Estructura de Repositorios:** ¿Prefieres manejar Frontend y Backend en carpetas simples y separadas (`/frontend` y `/backend`) o usar un "Monorepo" formal como **Nx**? (Sugerencia: Dos carpetas simples es más rápido de iniciar y mantener para un "Solo-Dev").
-
-## Proposed Changes
-
-### 1. El Backend (NestJS + Prisma + PostgreSQL)
+## 1. El Backend (NestJS + Prisma + PostgreSQL)
 
 Para evitar mezclar datos de clientes diferentes, implementaremos un patrón de inyección de "Contexto de Tenant". 
 
-> [!TIP]
-> **El Truco del Rendimiento:** En NestJS, la forma tradicional de guardar datos por petición (como el ID del Tenant) es usar el modo `REQUEST_SCOPE`. Pero en nuestro documento de arquitectura lo **PROHIBIMOS** porque consume muchísima memoria RAM. 
-> Solución: Usaremos **AsyncLocalStorage (ALS) nativo de Node/Bun**. Es ultraligero y permite transportar el `tenantId` en la petición actual sin penalizar la memoria.
+> Solución: Usaremos **AsyncLocalStorage (ALS) nativo de Bun**. Es ultraligero y permite transportar el `tenantId` en la petición actual sin penalizar la memoria. Implementaremos un **Monolito Modular** para maximizar la eficiencia de recursos.
 
-**Estructura Propuesta de Carpetas (Backend):**
+**Estructura de Carpetas e Identidad:**
 ```text
 /backend
 ├── src/
 │   ├── /core
 │   │   ├── /tenant            # Middleware e interceptores de ALS (AsyncLocalStorage)
-│   │   ├── /prisma            # Servicio de base de datos
+│   │   ├── /database          # Servicio Prisma con soporte para UUID v7 y RLS
 │   │   └── /auth              # Validadores de Tokens que inyectan el Tenant
 │   ├── /modules
 │   │   ├── /inventory         # Capa aislada del inventario
@@ -36,51 +27,56 @@ Para evitar mezclar datos de clientes diferentes, implementaremos un patrón de 
 │   ├── main.ts 
 │   └── app.module.ts
 ├── prisma/
-│   └── schema.prisma          # Modelos de BDD con campo "tenantId" mandatorio
-└── .env
+│   └── schema.prisma          # Modelos con UUID v7, BigInt (6 dec) y tenantId
 ```
 
-**Módulo Clave: Prisma Client Extension**
-Crearemos una "Extensión" en Prisma que intercepte **todas** las consultas a la base de datos automáticamente. Si buscas `prisma.product.findMany()`, la extensión por debajo le sumará obligatoriamente `where: { tenantId: ctx.tenantId }`. Así, el programador jamás tiene que recordar filtrar los datos, **evitando fugas de información catastróficas entre empresas**.
+**Módulo Clave: Prisma Client Extension & Global Data**
+- Crearemos una "Extensión" en Prisma que intercepte **todas** las consultas a la base de datos automáticamente.
+- **Doble Identidad:** Todas las tablas de negocio tendrán un `id` (UUID v7 Técnico) y un `code` (Folio de Negocio legible).
+- **Dinero:** Uso mandatorio de `BigInt` con factor de escala de 1,000,000 (6 decimales).
+- **Tablas Globales:** Referencias estandarizadas (Países, Monedas, Unidades ISO) compartidas para ahorrar espacio.
+- **Anulación Lógica (Soft Delete):** Implementación de `deleted_at` automatizado vía Prisma Extension para mantener auditoría sin perder rendimiento.
 
 ---
 
-### 2. El Frontend (Angular 19)
+## 2. El Frontend (Angular 19)
 
 Dado que tenemos las reglas (Angular 19, OnPush, @if/@for, sin Reactive Forms por ahora, y un menú específico), propongo un diseño por sub-dominios funcionales.
 
-**Estructura Propuesta de Carpetas (Frontend):**
+**Estructura de Carpetas:**
 ```text
 /frontend
 ├── src/
 │   ├── /app
 │   │   ├── /core              # Lógica global (Servicios de Auth, Interceptores HTTP)
-│   │   ├── /layout            # El "Specific menu structure" sugerido (Sidebar, Header)
-│   │   ├── /shared            # Componentes reutilizables (Tablas PrimeNG, Botones, Pipes)
-│   │   ├── /features          # Los dominios del negocio
-│   │   │   ├── /dashboard
-│   │   │   ├── /inventory
-│   │   │   ├── /pos           # Punto de Venta (rápido, pensado para clientes pequeños)
-│   │   │   └── /settings      # Perfil de la empresa (Tenant) configuraciones
+│   │   ├── /layout            # Estructura del Menú (Sidebar, Header)
+│   │   ├── /shared            # Componentes reutilizables (Tablas, Botones, Pipes)
+│   │   ├── /features          # Dominios del negocio (Dashboard, Inventory, POS)
 │   │   ├── app.routes.ts      # Lazy Loading 100%
 │   │   └── app.component.ts
-└── angular.json
 ```
 
 **Componentes Clave (Frontend):**
-- **Interceptor JWT Funcional:** Un interceptor de Angular 19 (`HttpInterceptorFn`) que tome el Token de acceso almacenado y lo envíe en cada llamada al backend en los encabezados.
-- **Signal Store de Sesión:** Un Store global basado en *Signals* que guardará el Nombre de la Empresa (Tenant Name) actual, y los permisos de usuario.
+- **Interceptor JWT:** Envío automático del Token de acceso.
+- **Signal Store de Sesión:** Gestión de estado reactiva con Angular 19 Signals para datos de sesión y tenant.
+- **Optimización:** Minimización de requests mediante cache local de datos maestros globales.
 
-## Open Questions
+---
 
-1. Sobre tu regla: *"Specific menu structure"* (Estructura de menú específica). ¿Ya tienes un borrador de cómo se debe agrupar este menú para estos pequeños clientes (ej. Ventas, Compras, Configuración)?
-2. ¿Qué te parece la idea de usar las "Prisma Client Extensions" acoplado a AsyncLocalStorage (ALS) para forzar el filtro de seguridad (tenantId) sobre todas las tablas en automático en el backend sin perder rendimiento?
-3. ¿Procedemos a generar los proyectos iniciales creando las carpetas `/frontend` y `/backend` con esta arquitectura?
+## 3. Alta Escala (Performance Goals)
+
+- **Nestia/Typia:** Validación AOT para máxima velocidad de procesamiento en el backend.
+- **Cursor Pagination:** Paginación mandatoria utilizando UUID v7 para mantener rendimiento constante (O(1)) en tablas masivas.
+- **PostgreSQL Partitioning:** Particionamiento mensual en tablas de alto volumen (ej: Facturación, Auditoría).
+- **Advanced Indexing:** Uso de BRIN para series temporales y GIN para búsquedas globales de texto.
+
+---
 
 ## Verification Plan
 
 ### Automated Tests
 - Instalaciones limpias de NestJS y Angular.
+- Validación de que Prisma intercepta el `tenant_id` correctamente.
 
 ### Manual Verification
-- Validaremos en tu equipo que las carpetas cuadren con esta nueva propuesta antes de generar código espagueti.
+- Validaremos que la estructura de carpetas cuadre con los dominios del negocio antes de generar lógica compleja.

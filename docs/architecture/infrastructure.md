@@ -7,7 +7,8 @@ Este documento detalla el entorno donde vivirá el sistema, desde el desarrollo 
 ## 1. Entorno de Desarrollo (Local)
 Para mantener Windows limpio y ligero, usamos contenedores:
 - **Herramienta:** **Docker Desktop** (o Podman Desktop como alternativa preferida por eficiencia).
-- **Servicio Principal:** PostgreSQL 15-alpine.
+- **Servicio Principal:** PostgreSQL 16-alpine (Soporte nativo para UUID v7).
+- **Runtime:** **Bun** para ejecución de NestJS y scripts de automatización.
 - **Persistencia:** Volumen `pgdata` para evitar pérdida de datos al apagar el contenedor.
 
 ## 2. Entorno de Producción (Servidor VPS)
@@ -20,7 +21,7 @@ Buscamos un costo mensual "plano" para que el margen de beneficio del ERP sea ma
 ## 3. Base de Datos en la Nube (Producción)
 - **Proveedor:** **Neon.tech** o **Supabase (Self-hosted o Cloud)**.
 - **Por qué:** Son bases de datos PostgreSQL balanceadas que escalan automáticamente según el tráfico.
-- **Aislamiento:** Un solo clúster de DB para todos los tenants (Row-Level Security).
+- **Aislamiento:** Un solo clúster de DB para todos los tenants utilizando **Row-Level Security (RLS)** y particionamiento mensual para datos masivos.
 
 ## 4. Gestión de Backups (Estrategia 3-2-1)
 La seguridad de los datos contables es innegociable.

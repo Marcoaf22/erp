@@ -21,6 +21,9 @@ Para garantizar el bajo costo de los servidores y una velocidad de respuesta ins
     - Usaremos estrategias de caché para información que cambia poco (ej: Plan de Cuentas), reduciendo así las consultas repetitivas a la base de datos.
 - **Compilación AOT (Nestia/Typia):** 
     - Al usar Nestia, las validaciones y transformaciones de datos en el Backend son miles de veces más rápidas, lo que maximiza la capacidad de procesamiento del servidor.
+- **Calidad de Datos e Integridad:**
+    - **Escalabilidad Sin Colisiones:** Uso de UUID v7 para garantizar que el sistema nunca toque un techo técnico de migración de datos.
+    - **Precisión Financiera Total:** Implementación de BigInt con factor de 1,000,000 (6 decimales) para que cuadre hasta la última millonésima de centavo en reportes masivos.
 
 ---
 
