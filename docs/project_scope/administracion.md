@@ -24,17 +24,36 @@ Sistema flexible de control de acceso por empresa:
 - **Seguridad Dinámica:**
     - Autenticación de Dos Factores (2FA).
     - Registro de sesiones activas con capacidad de cierre remoto.
-    - Bloqueo de cuentas por seguridad.
+    - **Bloqueo de cuentas:** configurable por empresa (Estándar: 5 intentos fallidos).
+    
+## 4. Gestión Monetaria (Bimonetaria + EUR)
+- **Soporte de Monedas:** Registro principal en Bolivianos (BOB) con soporte paralelo para Dólares (USD) e incluso Euros (EUR).
+- **Tasa de Cambio:** Gestión de tasas de cambio diarias centralizadas por Tenant.
+
+## 5. Gestión Multisucursal (Estructura Geográfica)
+- **Sucursales:** Posibilidad de crear múltiples puntos de venta y depósitos bajo un mismo Tenant.
+- **Asignación de Personal:** Vinculación de usuarios a sucursales específicas.
+
+## 6. Preparación Fiscal (Bolivia SIAT)
+- **Configuración SIAT:** Gestión de Certificados Digitales, CUIS, CUFD y selección de modalidad de facturación (Electrónica/Computarizada).
+- **Impuestos Dinámicos:** Configuración centralizada de alícuotas (IVA 13%, IT 3%, ICE, etc.).
+
+## 7. Panel de Control y Auditoría Visual
+- **Live Activity:** Visualización en tiempo real de usuarios conectados y sus acciones actuales.
+- **Mapa de Anomalías:** Alertas visuales de actividad fuera de horarios comerciales o desde ubicaciones inusuales.
+
+## 8. Soberanía y Respaldo de Datos (Data Takeout)
+- **Botón de Pánico (Exportación Total):** Herramienta para descargar un archivo JSON/CSV con toda la base de datos de la empresa (en bruto, no resumida).
+- **Diferencia con Reportes:** Un reporte es un resumen (ej: "Ventas por Mes"). La **Portabilidad (Punto 6)** es el "Alma" del negocio empaquetada para que el cliente sienta que su información le pertenece y puede llevársela cuando quiera.
+- **Backups Manuales:** Capacidad del administrador de generar un respaldo manual de su información histórica.
+
+## 9. Sistema de Notificaciones (Casos de Uso)
+- **Seguridad:** "Inicio de sesión desde dispositivo nuevo".
+- **Operaciones:** "Stock Crítico" (Cuando un producto baja de su nivel mínimo).
+- **Financiero:** "Factura Anulada" (Aviso al dueño sobre anulaciones de alto valor).
+- **Vencimientos:** "Suscripción por vencer" o "Documentos legales por expirar".
 
 ---
 
-## 4. Auditoría y Logs de Actividad (Audit Logs)
-Transparencia total e integridad del negocio.
-- **Trazabilidad:** Registro automático de "quién hizo qué y cuándo" en la tabla `audit_logs`.
-- **Detalle de Cambios:** Persistencia del valor anterior y nuevo en operaciones críticas.
-
----
-
-> [!TIP]
-> **Arquitectura de Seguridad:**
+## 9. Seguridad Avanzada (Técnica)
 > El sistema utiliza **CASL** para evaluar los permisos en milisegundos, asegurando que el rendimiento no se vea afectado a pesar de tener una estructura de roles dinámica.
