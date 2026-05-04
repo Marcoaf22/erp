@@ -1,0 +1,20 @@
+{
+	"recommendations": [
+		"esbenp.prettier-vscode", // Formateador
+		"usernamehw.errorlens", // Errores en línea
+		"oderwat.indent-rainbow", // Colores en espacios
+		"aaron-bond.better-comments", // Comentarios pro
+		"christian-kohler.path-intellisense", // Autocompletado de rutas
+
+		"Angular.ng-template", // Angular Language Service (Oficial)
+		"infinity1207.angular2-switcher", // Cambia rapido entre .ts, .html y .css con un atajo (alt + o)
+		"dbaeumer.vscode-eslint", // Linter para detectar errores
+		"formulahendry.auto-rename-tag", // Si cambias <div> por <section>, cambia el de cierre solo
+		"yoavbls.pretty-ts-errors", // Hace que los errores de TypeScript sean legibles,
+		//Correccion ortografica
+		"streetsidesoftware.code-spell-checker",
+		"streetsidesoftware.code-spell-checker-spanish",
+
+		"vincaslt.highlight-matching-tag" //Resaltar las etiquetas html
+	]
+}

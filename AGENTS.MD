@@ -251,3 +251,41 @@ Al reportar trabajo realizado:
 - mencionar archivos tocados solo si aporta valor
 - incluir riesgos o validaciones pendientes solo si son reales
 - mantener la respuesta breve, tecnica y clara
+
+---
+
+## Available Skills
+
+Use these skills for detailed patterns on-demand:
+
+### Generic Skills (Any Project)
+
+| Skill | Description |
+|-------|-------------|
+| `typescript` | Const types, flat interfaces, utility types |
+| `tdd` | Test-Driven Development workflow |
+| `nest-performance-nestia` | NestJS AOT validation with Nestia/Typia |
+| `pytest` | Fixtures, mocking, markers |
+
+### Project-Specific Skills
+
+| Skill | Description |
+|-------|-------------|
+| `erp` | Project overview, component navigation |
+| `nest-multi-tenant-core` | Backend NestJS + Prisma multi-tenant patterns |
+| `ng-standalone-signals-v20` | Frontend Angular 20 Standalone + Signals |
+
+---
+
+## Auto-invoke Skills
+
+When performing these actions, ALWAYS invoke the corresponding skill FIRST:
+
+| Action | Skill |
+|--------|-------|
+| Creating or modifying entities, services, or modules in NestJS/Prisma | `nest-multi-tenant-core` |
+| Creating components, services, or pipes in Angular 20 | `ng-standalone-signals-v20` |
+| Adding NestJS controllers, DTOs, or validations | `nest-performance-nestia` |
+| General ERP development questions | `erp` |
+| Implementing features, fixing bugs, or refactoring | `tdd` |
+| Writing TypeScript types/interfaces | `typescript` |

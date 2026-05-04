@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                 String   @id @default(uuid())
+  name               String
+  subdomain          String   @unique
+  taxId              String?
+  logoUrl            String?
+  isActive           Boolean  @default(true)
+  baseCurrency       String   @default("BOB")
+  secondaryCurrency  String   @default("USD")
+  maxLoginAttempts   Int      @default(5)
+  configuration      Json     @default("{}")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  users              User[]
+  roles              Role[]
+  branches           Branch[]
+  auditLogs          AuditLog[]
+  sessions           Session[]
+  exchangeRates      ExchangeRate[]
+  taxes              Tax[]
+  siatConfig         SiatConfig?
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  phone     String?
+  isActive  Boolean  @default(true)
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  users     User[]
+
+  @@index([tenantId])
+}
+
+model User {
+  id                  String    @id @default(uuid())
+  email               String    @unique
+  password            String
+  name                String?
+  isActive            Boolean   @default(true)
+  twoFactorEnabled    Boolean   @default(false)
+  twoFactorSecret     String?
+  failedLoginAttempts Int       @default(0)
+  lockoutUntil        DateTime?
+  tenantId            String
+  branchId            String?
+  roleId              String
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  tenant              Tenant    @relation(fields: [tenantId], references: [id])
+  branch              Branch?   @relation(fields: [branchId], references: [id])
+  role                Role      @relation(fields: [roleId], references: [id])
+  auditLogs           AuditLog[]
+  sessions            Session[]
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userAgent String?
+  ipAddress String?
+  token     String   @unique
+  expiresAt DateTime
+  userId    String
+  tenantId  String
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+
+  user      User     @relation(fields: [userId], references: [id])
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([userId])
+  @@index([tenantId])
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  permissions Json     @default("{}")
+  tenantId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  users       User[]
+
+  @@unique([name, tenantId])
+  @@index([tenantId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  entity    String
+  entityId  String
+  details   Json?
+  userId    String
+  tenantId  String
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+
+  user      User     @relation(fields: [userId], references: [id])
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ExchangeRate {
+  id            String   @id @default(uuid())
+  fromCurrency  String
+  toCurrency    String
+  rate_amount   BigInt
+  date          DateTime @default(now())
+  tenantId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+  @@index([date])
+}
+
+model Tax {
+  id           String   @id @default(uuid())
+  name         String
+  rate_amount  BigInt
+  isActive     Boolean  @default(true)
+  tenantId     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+}
+
+model SiatConfig {
+  id             String   @id @default(uuid())
+  cuis           String?
+  cufd           String?
+  certificateUrl String?
+  modality       String   @default("ELECTRONICA")
+  tenantId       String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+}

@@ -1,0 +1,7 @@
+[   14840ms] [LOG] initialize token  null @ http://51.222.84.170:8384/chunk-DC2ZLQHR.js:3
+[   15935ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ http://51.222.84.170:8384/auth/login:0
+[   31244ms] [LOG] Login success {token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI1N…xMDd9.vCHC_6Fbqi29-QIFw5kM8evWzMZInANn_Hmvq8p225s, refreshToken: aef410d5-fc24-421e-ba59-8bdfbbd9319a12793009-e808-4ce0-bd65-172afc7db900, expiresIn: 3600, branchOfficeId: 1, branchOfficeName: CASA MATRIZ} @ http://51.222.84.170:8384/main-QBFBUDYZ.js:4
+[   31985ms] [LOG] TargetUrl:  /sales/simple-sales @ http://51.222.84.170:8384/chunk-DC2ZLQHR.js:3
+[   31985ms] [LOG] TargetUrl /sales/simple-sales @ http://51.222.84.170:8384/chunk-DC2ZLQHR.js:3
+[   32891ms] [LOG] Ge @ http://51.222.84.170:8384/chunk-AQVYVXIZ.js:0
+[   32918ms] [LOG] CurrentNr {adjustment: false, inventoryTransfers: true, sales: true, treasureTransfers: true} true @ http://51.222.84.170:8384/chunk-V7WA32OW.js:0

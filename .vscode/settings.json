@@ -1,0 +1,149 @@
+{
+	"editor.tabSize": 4,
+	"editor.insertSpaces": true,
+	"editor.detectIndentation": false,
+	"editor.formatOnSave": true,
+
+	"editor.guides.bracketPairs": true, // Colorea los pares de llaves/paréntesis correspondientes
+	"editor.guides.indentation": true, // Dibuja líneas verticales para ver la indentación
+
+	"editor.renderWhitespace": "boundary", // Muestra puntos tenues donde hay espacios (solo entre palabras)
+	"editor.rulers": [80, 120],
+
+	"[typescript]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+	"[html]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+	"[css]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+	"[scss]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
+	"cSpell.language": "es,en",
+
+	"javascript.updateImportsOnFileMove.enabled": "always",
+
+	"editor.codeActionsOnSave": {
+		"source.organizeImports": "explicit" // Ordena y elimina imports que no estés usando al guardar
+	},
+
+	"editor.stickyScroll.enabled": true,
+	"editor.stickyScroll.maxLineCount": 6,
+
+	"editor.cursorBlinking": "smooth", // El cursor parpadea suavemente
+	"editor.cursorSmoothCaretAnimation": "on", // El cursor se desliza al escribir o moverse
+	"editor.cursorStyle": "line", // Estilo de línea fina
+
+	//"Inlay Hints" (Pistas de Código)
+	"editor.inlayHints.enabled": "on",
+	"editor.inlayHints.fontSize": 11,
+
+	"editor.minimap.enabled": true,
+	"editor.minimap.renderCharacters": false, // Muestra bloques de color en lugar de letras (menos ruido)
+	"editor.minimap.showSlider": "always", // Resalta siempre dónde estás parado
+	"editor.minimap.maxColumn": 120, // Limita el ancho para que no robe espacio
+
+	// Mejora el resaltado de colores basándose en el significado real del código
+	"editor.semanticHighlighting.enabled": true,
+	// Da un pequeño respiro a las letras (opcional, pero ayuda a la vista)
+	"editor.letterSpacing": 0.5,
+	// Colorea el fondo de las llaves activas para saber dónde termina un bloque
+	"editor.guides.bracketPairsHorizontal": "active",
+	// Hace que los comentarios sean un poco más legibles (cursiva)
+	"editor.tokenColorCustomizations": {
+		"comments": {
+			"fontStyle": "italic"
+		}
+	},
+
+	"workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#ee3b6e",
+        "activityBar.background": "#ee3b6e",
+        "activityBar.foreground": "#e7e7e7",
+        "activityBar.inactiveForeground": "#e7e7e799",
+        "activityBarBadge.background": "#1f5808",
+        "activityBarBadge.foreground": "#e7e7e7",
+        "commandCenter.border": "#e7e7e799",
+        "sash.hoverBorder": "#ee3b6e",
+        "statusBar.background": "#e2144e",
+        "statusBar.foreground": "#e7e7e7",
+        "statusBarItem.hoverBackground": "#ee3b6e",
+        "statusBarItem.remoteBackground": "#e2144e",
+        "statusBarItem.remoteForeground": "#e7e7e7",
+        "titleBar.activeBackground": "#e2144e",
+        "titleBar.activeForeground": "#e7e7e7",
+        "titleBar.inactiveBackground": "#e2144e99",
+        "titleBar.inactiveForeground": "#e7e7e799"
+    },
+	"peacock.color": "#e2144e",
+	"cSpell.words": [
+		"alfarebol",
+		"ALFAREBOL",
+		"cafc",
+		"castear",
+		"charito",
+		"Charito",
+		"CHARITO",
+		"codigo",
+		"CREDITO",
+		"describedby",
+		"erph",
+		"FACTURADOR",
+		"FARMA",
+		"Fequency",
+		"Formateador",
+		"fullcalendar",
+		"fullmatic",
+		"FULLMATIC",
+		"giftcard",
+		"iehd",
+		"inputmode",
+		"JURIDICO",
+		"Kardex",
+		"loguearse",
+		"maxlength",
+		"officedocument",
+		"openxmlformats",
+		"Oximetría",
+		"Parametrica",
+		"parseando",
+		"payables",
+		"PAZLIT",
+		"pharmacity",
+		"presale",
+		"PRODUCCION",
+		"proformas",
+		"PROFORMS",
+		"puntocom",
+		"Puntocom",
+		"recepcionar",
+		"Reconsulta",
+		"Setea",
+		"siat",
+		"Siat",
+		"simplebar",
+		"SINNOMBRE",
+		"speciality",
+		"Speciality",
+		"spreadsheetml",
+		"Subcategoría",
+		"SUCCESSCREATE",
+		"SUCCESSUPDATE",
+		"Swal",
+		"sweetalert",
+		"TAPELI",
+		"taxiplus",
+		"TAXIPLUS",
+		"Tecno",
+		"tipado",
+		"toastr",
+		"Toastr",
+		"topbar",
+		"udabol",
+		"yango"
+	],
+	"CodeGPT.apiKey": "Byteplus"
+}

@@ -1,0 +1,70 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - button "Guía" [ref=e9] [cursor=pointer]:
+          - generic [ref=e12]:
+            - img
+        - generic [ref=e13]:
+          - link "Página principal de YouTube" [ref=e14] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e19]:
+              - img
+          - generic [ref=e20]: BO
+        - button "Omitir navegación" [ref=e24] [cursor=pointer]:
+          - generic: Omitir navegación
+      - generic [ref=e28]:
+        - search [ref=e29]:
+          - generic [ref=e30]:
+            - combobox "Buscar" [expanded] [ref=e33]
+            - button "Search" [ref=e34] [cursor=pointer]:
+              - generic [ref=e37]:
+                - img
+        - generic [ref=e39]:
+          - button "Realiza búsquedas con la voz" [ref=e41] [cursor=pointer]:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - img
+          - tooltip "tooltip"
+      - generic [ref=e46]:
+        - button "Configuración" [ref=e51] [cursor=pointer]:
+          - generic [ref=e54]:
+            - img
+        - link "Acceder" [ref=e57] [cursor=pointer]:
+          - /url: https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Des-419%26next%3Dhttps%253A%252F%252Fwww.youtube.com%252F&hl=es-419&ec=65620
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - img
+          - generic: Acceder
+  - navigation [ref=e61]:
+    - generic [ref=e62]:
+      - link "Principal" [ref=e64] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e67]:
+          - img
+        - generic [ref=e68]: Principal
+      - link "Shorts" [ref=e70] [cursor=pointer]:
+        - /url: /shorts/
+        - generic [ref=e73]:
+          - img
+        - generic [ref=e74]: Shorts
+      - link "Suscripciones" [ref=e76] [cursor=pointer]:
+        - /url: /feed/subscriptions
+        - generic [ref=e79]:
+          - img
+        - generic [ref=e80]: Suscripciones
+      - link "Tú" [ref=e82] [cursor=pointer]:
+        - /url: /feed/you
+        - generic [ref=e85]:
+          - img
+        - generic [ref=e86]: Tú
+  - generic [ref=e87]:
+    - main [ref=e88]:
+      - generic [ref=e98]:
+        - heading "Busca algo para comenzar" [level=2] [ref=e99]
+        - generic [ref=e100]: Comienza a mirar videos para ayudarnos a crear un feed que te encantará.
+    - text: •
