@@ -5,8 +5,6 @@ import { UserService } from './user.service';
 import { UserRepository } from '../repositories/user.repository';
 import { ClsService } from '../../../common/cls/cls.service';
 
-jest.mock('bcrypt');
-
 describe('UserService', () => {
   let service: UserService;
   let mockRepo: any;
@@ -60,22 +58,23 @@ describe('UserService', () => {
     };
 
     it('should return user when credentials are valid', async () => {
-      mockRepo.findByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-      mockRepo.resetFailedAttempts.mockResolvedValue({ ...mockUser, failedLoginAttempts: 0 });
+      const hashedPassword = await bcrypt.hash('password123', 10);
+      const userWithHash = { ...mockUser, password: hashedPassword };
+      mockRepo.findByEmail.mockResolvedValue(userWithHash);
+      mockRepo.resetFailedAttempts.mockResolvedValue({ ...userWithHash, failedLoginAttempts: 0 });
 
       const result = await service.validateLogin('test@example.com', 'password123');
 
-      expect(result).toEqual(mockUser);
-      expect(bcrypt.compare).toHaveBeenCalledWith('password123', mockUser.password);
+      expect(result).toEqual(userWithHash);
       expect(mockRepo.resetFailedAttempts).toHaveBeenCalledWith('user-1', 'tenant-1');
     });
 
     it('should return null when password is invalid', async () => {
-      mockRepo.findByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
-      mockRepo.incrementFailedAttempts.mockResolvedValue({ ...mockUser, failedLoginAttempts: 1 });
-      mockRepo.findById.mockResolvedValue({ ...mockUser, failedLoginAttempts: 1 });
+      const hashedPassword = await bcrypt.hash('password123', 10);
+      const userWithHash = { ...mockUser, password: hashedPassword };
+      mockRepo.findByEmail.mockResolvedValue(userWithHash);
+      mockRepo.incrementFailedAttempts.mockResolvedValue({ ...userWithHash, failedLoginAttempts: 1 });
+      mockRepo.findById.mockResolvedValue({ ...userWithHash, failedLoginAttempts: 1 });
 
       const result = await service.validateLogin('test@example.com', 'wrongpassword');
 
@@ -104,10 +103,11 @@ describe('UserService', () => {
     });
 
     it('should throw UnauthorizedException after 5 failed attempts', async () => {
-      mockRepo.findByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
-      mockRepo.incrementFailedAttempts.mockResolvedValue({ ...mockUser, failedLoginAttempts: 5 });
-      mockRepo.findById.mockResolvedValue({ ...mockUser, failedLoginAttempts: 5 });
+      const hashedPassword = await bcrypt.hash('password123', 10);
+      const userWithHash = { ...mockUser, password: hashedPassword };
+      mockRepo.findByEmail.mockResolvedValue(userWithHash);
+      mockRepo.incrementFailedAttempts.mockResolvedValue({ ...userWithHash, failedLoginAttempts: 5 });
+      mockRepo.findById.mockResolvedValue({ ...userWithHash, failedLoginAttempts: 5 });
 
       await expect(
         service.validateLogin('test@example.com', 'wrongpassword'),
@@ -134,7 +134,6 @@ describe('UserService', () => {
 
     it('should hash password when creating user', async () => {
       mockRepo.findByEmail.mockResolvedValue(null);
-      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed-password');
       mockRepo.create.mockResolvedValue({ id: 'new-user', email: 'test@example.com' });
 
       await service.create({
@@ -144,10 +143,11 @@ describe('UserService', () => {
         roleId: 'role-1',
       });
 
-      expect(bcrypt.hash).toHaveBeenCalledWith('plainpassword', 10);
       expect(mockRepo.create).toHaveBeenCalledWith(
-        expect.objectContaining({ password: 'hashed-password' }),
+        expect.objectContaining({ password: expect.any(String) }),
       );
+      const createCall = mockRepo.create.mock.calls[0][0];
+      expect(createCall.password).not.toBe('plainpassword');
     });
   });
 

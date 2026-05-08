@@ -1,4 +1,5 @@
-import { Tenant, User, Role } from '@prisma/client';
+// Prisma model types - camelCase in code, snake_case in DB via @map()
+import { tenant, user, role } from '@prisma/client';
 
 export interface CreateTenantDto {
   name: string;
@@ -19,13 +20,13 @@ export interface UpdateTenantDto {
 }
 
 export interface ITenantRepository {
-  create(dto: CreateTenantDto): Promise<Tenant>;
-  findById(id: string): Promise<Tenant | null>;
-  findBySubdomain(subdomain: string): Promise<Tenant | null>;
-  findAll(page: number, limit: number): Promise<Tenant[]>;
+  create(dto: CreateTenantDto): Promise<tenant>;
+  findById(id: string): Promise<tenant | null>;
+  findBySubdomain(subdomain: string): Promise<tenant | null>;
+  findAll(page: number, limit: number): Promise<tenant[]>;
   count(): Promise<number>;
-  update(id: string, dto: UpdateTenantDto): Promise<Tenant>;
-  softDelete(id: string): Promise<Tenant>;
+  update(id: string, dto: UpdateTenantDto): Promise<tenant>;
+  softDelete(id: string): Promise<tenant>;
 }
 
 export interface CreateUserDto {
@@ -50,15 +51,15 @@ export interface UpdateUserDto {
 }
 
 export interface IUserRepository {
-  create(dto: CreateUserDto): Promise<User>;
-  findById(id: string, tenantId: string): Promise<User | null>;
-  findByEmail(email: string, tenantId?: string): Promise<User | null>;
-  findByTenant(tenantId: string, page: number, limit: number): Promise<User[]>;
+  create(dto: CreateUserDto): Promise<user>;
+  findById(id: string, tenantId: string): Promise<user | null>;
+  findByEmail(email: string, tenantId?: string): Promise<user | null>;
+  findByTenant(tenantId: string, page: number, limit: number): Promise<user[]>;
   countByTenant(tenantId: string): Promise<number>;
-  update(id: string, tenantId: string, dto: UpdateUserDto): Promise<User>;
-  softDelete(id: string, tenantId: string): Promise<User>;
-  incrementFailedAttempts(id: string, tenantId: string): Promise<User>;
-  resetFailedAttempts(id: string, tenantId: string): Promise<User>;
+  update(id: string, tenantId: string, dto: UpdateUserDto): Promise<user>;
+  softDelete(id: string, tenantId: string): Promise<user>;
+  incrementFailedAttempts(id: string, tenantId: string): Promise<user>;
+  resetFailedAttempts(id: string, tenantId: string): Promise<user>;
 }
 
 export interface CreateRoleDto {
@@ -75,10 +76,10 @@ export interface UpdateRoleDto {
 }
 
 export interface IRoleRepository {
-  create(dto: CreateRoleDto): Promise<Role>;
-  findById(id: string, tenantId: string): Promise<Role | null>;
-  findByName(name: string, tenantId: string): Promise<Role | null>;
-  findByTenant(tenantId: string): Promise<Role[]>;
-  update(id: string, tenantId: string, dto: UpdateRoleDto): Promise<Role>;
-  softDelete(id: string, tenantId: string): Promise<Role>;
+  create(dto: CreateRoleDto): Promise<role>;
+  findById(id: string, tenantId: string): Promise<role | null>;
+  findByName(name: string, tenantId: string): Promise<role | null>;
+  findByTenant(tenantId: string): Promise<role[]>;
+  update(id: string, tenantId: string, dto: UpdateRoleDto): Promise<role>;
+  softDelete(id: string, tenantId: string): Promise<role>;
 }

@@ -11,6 +11,13 @@ async function bootstrap() {
     new FastifyAdapter(),
   );
 
+  app.setGlobalPrefix('/api');
+
+  app.enableCors({
+    origin: ['http://localhost:4200', 'http://localhost:3001'],
+    credentials: true,
+  });
+
   // Enable Graceful Shutdown (Eco's recommendation)
   app.enableShutdownHooks();
 

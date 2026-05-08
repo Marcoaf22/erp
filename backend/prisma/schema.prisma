@@ -7,170 +7,208 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Tenant {
+// =============================================================================
+// TENANT (Empresa)
+// =============================================================================
+model tenant {
   id                 String   @id @default(uuid())
   name               String
   subdomain          String   @unique
-  taxId              String?
-  logoUrl            String?
-  isActive           Boolean  @default(true)
-  baseCurrency       String   @default("BOB")
-  secondaryCurrency  String   @default("USD")
-  maxLoginAttempts   Int      @default(5)
+  taxId              String?  @map("tax_id")
+  logoUrl            String?  @map("logo_url")
+  isActive           Boolean  @default(true) @map("is_active")
+  baseCurrency       String   @default("BOB") @map("base_currency")
+  secondaryCurrency  String   @default("USD") @map("secondary_currency")
+  maxLoginAttempts   Int      @default(5) @map("max_login_attempts")
   configuration      Json     @default("{}")
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
 
-  users              User[]
-  roles              Role[]
-  branches           Branch[]
-  auditLogs          AuditLog[]
-  sessions           Session[]
-  exchangeRates      ExchangeRate[]
-  taxes              Tax[]
-  siatConfig         SiatConfig?
+  users              user[]
+  roles              role[]
+  branches           branch[]
+  auditLogs          audit_log[]
+  sessions           session[]
+  exchangeRates      exchange_rate[]
+  taxes              tax[]
+  siatConfig         siat_config?
+
+  @@map("tenants")
 }
 
-model Branch {
-  id        String   @id @default(uuid())
-  name      String
-  address   String?
-  phone     String?
-  isActive  Boolean  @default(true)
-  tenantId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
+// =============================================================================
+// BRANCH (Sucursal)
+// =============================================================================
+model branch {
+  id         String    @id @default(uuid())
+  name       String
+  address    String?   @map("address")
+  phone      String?   @map("phone")
+  isActive   Boolean   @default(true) @map("is_active")
+  tenantId   String    @map("tenant_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
 
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
-  users     User[]
+  tenant     tenant    @relation(fields: [tenantId], references: [id])
+  users      user[]
 
-  @@index([tenantId])
+  @@index([tenantId], name: "idx_branch_tenant_id")
+  @@map("branches")
 }
 
-model User {
-  id                  String    @id @default(uuid())
-  email               String    @unique
-  password            String
-  name                String?
-  isActive            Boolean   @default(true)
-  twoFactorEnabled    Boolean   @default(false)
-  twoFactorSecret     String?
-  failedLoginAttempts Int       @default(0)
-  lockoutUntil        DateTime?
-  tenantId            String
-  branchId            String?
-  roleId              String
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-  deletedAt           DateTime?
+// =============================================================================
+// USER (Usuario)
+// =============================================================================
+model user {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  password              String
+  name                  String?   @map("name")
+  isActive              Boolean   @default(true) @map("is_active")
+  twoFactorEnabled      Boolean   @default(false) @map("two_factor_enabled")
+  twoFactorSecret       String?   @map("two_factor_secret")
+  failedLoginAttempts   Int       @default(0) @map("failed_login_attempts")
+  lockoutUntil          DateTime? @map("lockout_until")
+  tenantId              String    @map("tenant_id")
+  branchId              String?   @map("branch_id")
+  roleId                String    @map("role_id")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  deletedAt             DateTime? @map("deleted_at")
 
-  tenant              Tenant    @relation(fields: [tenantId], references: [id])
-  branch              Branch?   @relation(fields: [branchId], references: [id])
-  role                Role      @relation(fields: [roleId], references: [id])
-  auditLogs           AuditLog[]
-  sessions            Session[]
+  tenant                tenant    @relation(fields: [tenantId], references: [id])
+  branch                branch?   @relation(fields: [branchId], references: [id])
+  role                  role      @relation(fields: [roleId], references: [id])
+  auditLogs             audit_log[]
+  sessions              session[]
 
-  @@index([tenantId])
-  @@index([email])
+  @@index([tenantId], name: "idx_user_tenant_id")
+  @@index([email], name: "idx_user_email")
+  @@map("users")
 }
 
-model Session {
-  id        String   @id @default(uuid())
-  userAgent String?
-  ipAddress String?
-  token     String   @unique
-  expiresAt DateTime
-  userId    String
-  tenantId  String
-  createdAt DateTime @default(now())
-  deletedAt DateTime?
+// =============================================================================
+// SESSION (Sesión)
+// =============================================================================
+model session {
+  id         String    @id @default(uuid())
+  userAgent  String?   @map("user_agent")
+  ipAddress  String?   @map("ip_address")
+  token      String    @unique
+  expiresAt  DateTime  @map("expires_at")
+  userId     String    @map("user_id")
+  tenantId   String    @map("tenant_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  deletedAt  DateTime? @map("deleted_at")
 
-  user      User     @relation(fields: [userId], references: [id])
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  user       user      @relation(fields: [userId], references: [id])
+  tenant     tenant    @relation(fields: [tenantId], references: [id])
 
-  @@index([userId])
-  @@index([tenantId])
+  @@index([userId], name: "idx_session_user_id")
+  @@index([tenantId], name: "idx_session_tenant_id")
+  @@map("sessions")
 }
 
-model Role {
-  id          String   @id @default(uuid())
+// =============================================================================
+// ROLE (Rol/Permisos)
+// =============================================================================
+model role {
+  id          String    @id @default(uuid())
   name        String
-  description String?
-  permissions Json     @default("{}")
-  tenantId    String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
+  description String?   @map("description")
+  permissions Json      @default("{}")
+  tenantId    String    @map("tenant_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
 
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
-  users       User[]
+  tenant      tenant    @relation(fields: [tenantId], references: [id])
+  users       user[]
 
-  @@unique([name, tenantId])
-  @@index([tenantId])
+  @@unique([name, tenantId], name: "uq_role_name_tenant_id")
+  @@index([tenantId], name: "idx_role_tenant_id")
+  @@map("roles")
 }
 
-model AuditLog {
-  id        String   @id @default(uuid())
-  action    String
-  entity    String
-  entityId  String
-  details   Json?
-  userId    String
-  tenantId  String
-  createdAt DateTime @default(now())
-  deletedAt DateTime?
+// =============================================================================
+// AUDIT_LOG (Auditoría)
+// =============================================================================
+model audit_log {
+  id         String    @id @default(uuid())
+  action     String
+  entity     String
+  entityId   String    @map("entity_id")
+  details    Json?     @map("details")
+  userId     String    @map("user_id")
+  tenantId   String    @map("tenant_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  deletedAt  DateTime? @map("deleted_at")
 
-  user      User     @relation(fields: [userId], references: [id])
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  user       user      @relation(fields: [userId], references: [id])
+  tenant     tenant    @relation(fields: [tenantId], references: [id])
 
-  @@index([tenantId])
-  @@index([userId])
-  @@index([createdAt])
+  @@index([tenantId], name: "idx_audit_log_tenant_id")
+  @@index([userId], name: "idx_audit_log_user_id")
+  @@index([createdAt], name: "idx_audit_log_created_at")
+  @@map("audit_logs")
 }
 
-model ExchangeRate {
+// =============================================================================
+// EXCHANGE_RATE (Tasa de Cambio)
+// =============================================================================
+model exchange_rate {
   id            String   @id @default(uuid())
-  fromCurrency  String
-  toCurrency    String
-  rate_amount   BigInt
+  fromCurrency  String   @map("from_currency")
+  toCurrency    String   @map("to_currency")
+  rateAmount    BigInt   @map("rate_amount")
   date          DateTime @default(now())
-  tenantId      String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  deletedAt     DateTime?
+  tenantId      String   @map("tenant_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
 
-  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  tenant        tenant   @relation(fields: [tenantId], references: [id])
 
-  @@index([tenantId])
-  @@index([date])
+  @@index([tenantId], name: "idx_exchange_rate_tenant_id")
+  @@index([date], name: "idx_exchange_rate_date")
+  @@map("exchange_rates")
 }
 
-model Tax {
+// =============================================================================
+// TAX (Impuesto)
+// =============================================================================
+model tax {
   id           String   @id @default(uuid())
   name         String
-  rate_amount  BigInt
-  isActive     Boolean  @default(true)
-  tenantId     String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  deletedAt    DateTime?
+  rateAmount   BigInt   @map("rate_amount")
+  isActive     Boolean  @default(true) @map("is_active")
+  tenantId     String   @map("tenant_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
 
-  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  tenant       tenant   @relation(fields: [tenantId], references: [id])
 
-  @@index([tenantId])
+  @@index([tenantId], name: "idx_tax_tenant_id")
+  @@map("taxes")
 }
 
-model SiatConfig {
-  id             String   @id @default(uuid())
-  cuis           String?
-  cufd           String?
-  certificateUrl String?
+// =============================================================================
+// SIAT_CONFIG (Configuración SIAT - Facturación Bolivia)
+// =============================================================================
+model siat_config {
+  id              String   @id @default(uuid())
+  cuis           String?  @map("cuis")
+  cufd           String?  @map("cufd")
+  certificateUrl String?  @map("certificate_url")
   modality       String   @default("ELECTRONICA")
-  tenantId       String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  deletedAt      DateTime?
+  tenantId       String   @unique @map("tenant_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
 
-  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  tenant         tenant   @relation(fields: [tenantId], references: [id])
+
+  @@map("siat_configs")
 }
