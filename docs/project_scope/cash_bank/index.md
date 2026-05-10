@@ -9,8 +9,9 @@ Módulo de gestión de efectivo, bancos y reconciliación.
 | [index](./index.md) | Este archivo — resumen del módulo |
 | [cash_boxes.md](./cash_boxes.md) | Cajas, movimientos |
 | [bank_accounts.md](./bank_accounts.md) | Cuentas bancarias |
-| [reconciliation.md](./reconciliation.md) | Conciliación bancaria |
+| [reconciliation.md](./reconciliation.md) | Conciliación bancaria + formato CSV/OFX |
 | [payment_methods.md](./payment_methods.md) | Métodos de pago |
+| [cash_flow.md](./cash_flow.md) | Reporte de flujo de caja |
 
 ## Dominio
 

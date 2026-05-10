@@ -7,7 +7,7 @@ description: >
 license: Apache-2.0
 metadata:
   author: gentleman-programming
-  version: "2.0"
+  version: "2.1"
   scope: [root]
   auto_invoke: "multi-agent review,analizar con agentes,revisión colaborativa,juicio de agentes"
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task, Delegate, engram_mem_search, engram_mem_save, engram_mem_context
@@ -86,9 +86,11 @@ Input: User task description + files to analyze
    - +2 points if agent focuses on same domain
    - +1 point if filePatterns match any files being analyzed
 
-4. SELECT TOP AGENTS
+4. SELECT AGENTS
+   - If user specifies "all agents" → use ALL agents matching threshold (no maximum)
+   - If user specifies "minimal" → use top 3 agents
+   - Otherwise → select top 5 by score (to avoid overwhelming)
    - Minimum threshold: score >= 2
-   - Maximum agents: 5 (to avoid overwhelming)
    - Always include at least 1 agent if any match
 
 5. EXECUTE PHASE 1 WITH SELECTED AGENTS
@@ -350,14 +352,14 @@ Selected: [accounting-specialist, erp-specialist]
 
 ## Improvements Over v1.0
 
-| Aspect             | v1.0 (Hardcoded)                            | v2.0 (Dynamic)                   |
-| ------------------ | ------------------------------------------- | -------------------------------- |
-| Agent count        | Always 5                                    | 1-5 based on task                |
-| Agent selection    | Fixed list                                  | Keyword + scope + domain scoring |
-| New agents         | Requires skill update                       | Auto-discovered from filesystem  |
+| Aspect | v1.0 (Hardcoded) | v2.1 (Dynamic + All) |
+|--------|------------------|---------------------|
+| Agent count | Always 5 | 1-14 based on task + "all" option |
+| Agent selection | Fixed list | Keyword + scope + domain scoring |
+| New agents | Requires skill update | Auto-discovered from filesystem |
 | Irrelevant reviews | Agents commented on areas outside expertise | Only agents whose triggers match |
-| Performance        | 5 parallel calls always                     | Minimal calls for simple tasks   |
-| Extensibility      | Modify SKILL.md                             | Add new .md file                 |
+| Performance | 5 parallel calls always | Minimal calls for simple tasks |
+| Extensibility | Modify SKILL.md | Add new .md file |
 
 ## Related Skills
 

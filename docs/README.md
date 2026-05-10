@@ -12,6 +12,7 @@
 | [Administración](./project_scope/administracion/) | `project_scope/administracion/` | Multi-tenant, RBAC, seguridad, multisucursal, SIAT |
 | [Inventario](./project_scope/inventario/) | `project_scope/inventario/` | Catálogo, stock, lotes, traslados, kits |
 | [Ventas](./project_scope/ventas/) | `project_scope/ventas/` | POS, CRM, facturación, promociones |
+| [Compras](./project_scope/compras/) | `project_scope/compras/` | Proveedores, órdenes, recepción, facturas |
 | [Contabilidad](./project_scope/contabilidad/) | `project_scope/contabilidad/` | Plan de cuentas, asientos, libros, impuestos |
 | [Cash/Bank](./project_scope/cash_bank/) | `project_scope/cash_bank/` | Cajas, bancos, transacciones, conciliación |
 
@@ -21,8 +22,23 @@
 
 | Documento | Ubicación | Descripción |
 |-----------|-----------|-------------|
+| [Decisiones Arquitectónicas](./architecture/architectural_decisions.md) | `architecture/` | 9 decisiones con justificación |
 | [Domain Events](./architecture/domain_events.md) | `architecture/` | Contratos de eventos cross-módulo |
 | [SIAT Integration](./architecture/siat_integration.md) | `architecture/` | Flujo CUF, firma, envío impuestos.gob.bo |
+
+---
+
+## Resumen Ejecutivo
+
+| Área | Estado |
+|------|--------|
+| Módulos | ✅ 7 módulos documentados (Admin, Inventario, Ventas, Compras, Contabilidad, Cash/Bank) |
+| Arquitectura | ✅ ALS, Events non-blocking, Subdiarios independientes, UUID v7, Soft delete via $extends |
+| Tech Stack | ✅ NestJS, Bun, Prisma, Angular, PrimeNG, TailwindCSS, Docker |
+| SIAT | ✅ CUF, firma digital, QR, envío a impuestos.gob.bo |
+| Pending | ⚠️ 5 issues CRITICALs pendientes (ver análisis) |
+
+Ver [análisis completo](./analisis/revisión-documentación-erp-2026-05-10.md) para detalle.
 
 ---
 
@@ -44,10 +60,11 @@
 ## Tech Stack
 
 ```
-Backend:  NestJS + Bun + Prisma + Nestia/Typia
-Frontend: Angular 20+ (Standalone, Signals, OnPush)
-Database: PostgreSQL
-Auth:     CASL + JWT + 2FA
+Backend:     NestJS + Bun + Prisma + Nestia/Typia
+Frontend:    Angular 20+ (Standalone, Signals, OnPush) + PrimeNG 21+ + TailwindCSS 4.x
+Database:    PostgreSQL 15
+Container:   Docker + Docker Compose
+Auth:        CASL + JWT + 2FA
 ```
 
 ---
@@ -57,15 +74,18 @@ Auth:     CASL + JWT + 2FA
 ```
 docs/
 ├── README.md
+├── analisis/
+│   └── revisión-documentación-erp-2026-05-10.md
 ├── architecture/
 │   ├── project_objective.md
-│   ├── domain_events.md          # NUEVO
-│   ├── siat_integration.md       # NUEVO
+│   ├── architectural_decisions.md    # Decisiones con justificación
+│   ├── domain_events.md
+│   ├── siat_integration.md
 │   ├── backend_architecture_decision.md
 │   ├── database_design.md
 │   └── repository-pattern.md
 └── project_scope/
-    ├── administracion/           # NUEVA CARPETA
+    ├── administracion/
     │   ├── index.md
     │   ├── rbac.md
     │   ├── security.md
@@ -73,7 +93,7 @@ docs/
     │   ├── siat_config.md
     │   ├── notifications.md
     │   └── data_export.md
-    ├── inventario/               # NUEVA CARPETA
+    ├── inventario/
     │   ├── index.md
     │   ├── catalog.md
     │   ├── stock.md
@@ -81,14 +101,21 @@ docs/
     │   ├── transfers.md
     │   ├── kits.md
     │   └── cae.md
-    ├── ventas/                   # NUEVA CARPETA
+    ├── ventas/
     │   ├── index.md
     │   ├── pos.md
     │   ├── crm.md
     │   ├── invoicing.md
     │   ├── fiscal.md
     │   └── promotions.md
-    ├── contabilidad/            # NUEVA CARPETA
+    ├── compras/                      # NUEVO
+    │   ├── index.md
+    │   ├── suppliers.md
+    │   ├── purchase_orders.md
+    │   ├── goods_receipt.md
+    │   ├── purchase_invoice.md
+    │   └── accounting.md
+    ├── contabilidad/
     │   ├── index.md
     │   ├── chart_of_accounts.md
     │   ├── entries.md
@@ -96,7 +123,7 @@ docs/
     │   ├── tax.md
     │   ├── reports.md
     │   └── closing.md
-    └── cash_bank/              # NUEVA CARPETA
+    └── cash_bank/
         ├── index.md
         ├── cash_boxes.md
         ├── bank_accounts.md

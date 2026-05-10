@@ -29,11 +29,29 @@ Se separa la identidad técnica (UUID) de la identidad legible por el usuario (F
 
 ---
 
-## 3. Estructura Multi-Tenant y Tablas Globales
+## 3. Estructura Multi-Tenant
 
-### Aislamiento por Fila (Row-Level Security)
-- **Mecanismo:** PostgreSQL RLS activado por `tenant_id`.
-- **Filtrado Automático:** Toda consulta incluirá el filtro por empresa de forma transparente en la capa de base de datos.
+### Aislamiento por Aplicación (ALS)
+
+El aislamiento de tenant se maneja **a nivel de aplicación**, no a nivel de base de datos.
+
+**Mecanismo**:
+- `AsyncLocalStorage` (CLS) para propagar `tenantId` en el contexto de la request
+- `Prisma Client Extensions` para inyectar automáticamente `WHERE tenantId = ?` en todas las queries
+- Cada request tiene su `tenantId` en el contexto
+
+**Por qué NO RLS**:
+- RLS (Row Level Security) añade overhead en cada query
+- Requiere conexión dedicada por tenant (no compatible con connection pool)
+- Prisma no soporta nativamente RLS
+- El aislamiento por aplicación es suficiente y más performante
+
+**Regla**:
+> Toda query Prisma DEBE incluir `tenantId`. La extensión lo garantiza automáticamente.
+
+**Validación**:
+- Tests de integración verifican que Tenant A no puede ver datos de Tenant B
+- El proyecto usa Prisma `$extends` para filtrado automático
 
 ### Tablas de Referencia Global (Estandarización)
 Para optimizar espacio, se mantendrán tablas compartidas sin `tenant_id`:
