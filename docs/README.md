@@ -1,19 +1,19 @@
-# ERP Multi-Tenant Bolivia — Gentleman.Dots
+# ERP Multi-Tenant Bolivia
 
-> Sistema ERP modular con aislamiento estricto por tenant, precisión contable y cumplimiento fiscal Bolivia (SIAT).
+> Sistema ERP modular con aislamiento estricto por tenant, precisión contable y cumplimiento fiscal Bolivia (SIAT). Optimizado y soporte para miles de usuarios
 
 ---
 
 ## Resumen Ejecutivo
 
-| Área             | Estado                                                            | Referencia                                |
-| ---------------- | ----------------------------------------------------------------- | ----------------------------------------- |
-| **Módulos**      | ✅ 7 módulos                                                      | `project_scope/{modulo}/`                 |
-| **Arquitectura** | ✅ ALS, non-blocking events, DLQ, UUID v7, Soft delete            | `architecture/`                           |
-| **Tech Stack**   | ✅ NestJS, Bun, Prisma, Angular 21+, PrimeNG, TailwindCSS, Docker | `architecture/`                           |
-| **SIAT**         | ✅ CUF, firma digital, QR, QR verificable                          | `architecture/siat_integration.md`        |
-| **Impuestos**    | ✅ IVA 13%, IT 3%, RC-IVA 12.5%, ICE                             | `project_scope/contabilidad/tax.md`        |
-| **DevOps**       | ✅ CI/CD, Docker, Backup                                          | `devops/`                                 |
+| Área             | Estado                                                            | Referencia                          |
+| ---------------- | ----------------------------------------------------------------- | ----------------------------------- |
+| **Módulos**      | ✅ 7 módulos                                                      | `project_scope/{modulo}/`           |
+| **Arquitectura** | ✅ ALS, non-blocking events, DLQ, UUID v7, Soft delete            | `architecture/`                     |
+| **Tech Stack**   | ✅ NestJS, Bun, Prisma, Angular 21+, PrimeNG, TailwindCSS, Docker | `architecture/`                     |
+| **SIAT**         | ✅ CUF, firma digital, QR, QR verificable                         | `architecture/siat_integration.md`  |
+| **Impuestos**    | ✅ IVA 13%, IT 3%, RC-IVA 12.5%, ICE                              | `project_scope/contabilidad/tax.md` |
+| **DevOps**       | ✅ CI/CD, Docker, Backup                                          | `devops/`                           |
 
 ---
 
@@ -21,16 +21,16 @@
 
 > Ignorar estas reglas es **bug crítico multi-tenant**.
 
-| Regla                      | Detalle                                         | Referencia                                      |
-| -------------------------- | ----------------------------------------------- | ----------------------------------------------- |
-| **Multi-tenancy**          | Toda query incluye `tenantId` explícito         | `architecture/database_design.md`               |
-| **Dinero**                 | BigInt con factor `1_000_000` (6 decimales)    | `architecture/helpers.md`                       |
-| **IDs**                    | UUID v7 (orden temporal, escalabilidad)         | `architecture/domain_events.md`                 |
-| **Validación AOT**         | Nestia/Typia en backend (no runtime)           | `architecture/architectural_decisions.md`       |
-| **Estado UI**              | Angular Signals (no polling)                   | `project_scope/ventas/pos.md`                   |
-| **Transacciones atómicas** | Si falla venta → rollback stock + asientos      | `project_scope/inventario/kits.md`              |
-| **Soft Delete**            | Solo via Prisma `$extends` — no usar `delete()` | `architecture/database_design.md`               |
-| **Subdiarios**             | Tablas independientes (legal Bolivia)           | `project_scope/contabilidad/subdiarios.md`      |
+| Regla                      | Detalle                                         | Referencia                                 |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| **Multi-tenancy**          | Toda query incluye `tenantId` explícito         | `architecture/database_design.md`          |
+| **Dinero**                 | BigInt con factor `1_000_000` (6 decimales)     | `architecture/helpers.md`                  |
+| **IDs**                    | UUID v7 (orden temporal, escalabilidad)         | `architecture/domain_events.md`            |
+| **Validación AOT**         | Nestia/Typia en backend (no runtime)            | `architecture/architectural_decisions.md`  |
+| **Estado UI**              | Angular Signals (no polling)                    | `project_scope/ventas/pos.md`              |
+| **Transacciones atómicas** | Si falla venta → rollback stock + asientos      | `project_scope/inventario/kits.md`         |
+| **Soft Delete**            | Solo via Prisma `$extends` — no usar `delete()` | `architecture/database_design.md`          |
+| **Subdiarios**             | Tablas independientes (legal Bolivia)           | `project_scope/contabilidad/subdiarios.md` |
 
 ---
 
@@ -210,13 +210,13 @@ Si falla subscriber → evento a DLQ + alerta. No rollback automático (excepto 
 
 ## Impuestos
 
-| Impuesto    | Tasa     | Base     | Cuenta | Notas                        | Referencia                        |
-| ----------- | -------- | -------- | ------ | ---------------------------- | --------------------------------- |
-| IVA Dédito  | 13%      | precio   | 2.1.01 | Cobra a cliente              | `contabilidad/tax.md`             |
-| IVA Crédito | 13%      | precio   | 2.1.02 | Pago a proveedor             | `contabilidad/tax.md`             |
-| IT          | 3%       | subtotal | 2.1.03 | No creditble en compras      | `contabilidad/tax.md`             |
-| RC-IVA      | 12.5%    | subtotal | 2.1.04 | Retención Gran Contribuyente | `contabilidad/tax.md`             |
-| ICE         | variable | base     | 2.1.05 | Por producto                 | `contabilidad/tax.md`             |
+| Impuesto    | Tasa     | Base     | Cuenta | Notas                        | Referencia            |
+| ----------- | -------- | -------- | ------ | ---------------------------- | --------------------- |
+| IVA Dédito  | 13%      | precio   | 2.1.01 | Cobra a cliente              | `contabilidad/tax.md` |
+| IVA Crédito | 13%      | precio   | 2.1.02 | Pago a proveedor             | `contabilidad/tax.md` |
+| IT          | 3%       | subtotal | 2.1.03 | No creditble en compras      | `contabilidad/tax.md` |
+| RC-IVA      | 12.5%    | subtotal | 2.1.04 | Retención Gran Contribuyente | `contabilidad/tax.md` |
+| ICE         | variable | base     | 2.1.05 | Por producto                 | `contabilidad/tax.md` |
 
 Ver [`contabilidad/tax.md`](./project_scope/contabilidad/tax.md) para asientos y procesos de declaración.
 
@@ -225,7 +225,7 @@ Ver [`contabilidad/tax.md`](./project_scope/contabilidad/tax.md) para asientos y
 ## SIAT — Facturación Electrónica
 
 ```
-Emisión: CUF (32 chars) → Firmar → Enviar a impuestos.gob.bo → QR verificable
+Emisión: CUF (44 dígitos) → Firmar → Enviar a impuestos.gob.bo → QR verificable
 Validación: NIT emisor, NIT receptor, fecha, monto, CUF
 ```
 

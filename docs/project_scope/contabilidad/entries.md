@@ -14,10 +14,18 @@ Los módulos publican eventos (ver `architecture/domain_events.md`):
 
 ### Venta POS
 ```
-DEBE: 1.1.1 Caja (monto total)
+DEBE: 1.1.1 Caja (monto total con IVA e IT)
 HABER: 4.1.01 Ventas (subtotal)
 HABER: 2.1.01 IVA Dédito (13%)
-HABER: 2.1.03 IT por Pagar (3%)
+HABER: 2.1.03 IT por Pagar (3% del subtotal)
+```
+
+**Nota**: Si se incluye IT en la transacción, el DEBE debe ser igual a Ventas + IVA + IT. Ejemplo para 100 BOB subtotal:
+```
+DEBE: 1.1.1 Caja              116.00  (100 + 13 + 3)
+HABER: 4.1.01 Ventas          100.00
+HABER: 2.1.01 IVA Dédito       13.00
+HABER: 2.1.03 IT por Pagar      3.00
 ```
 
 ### Venta Kit

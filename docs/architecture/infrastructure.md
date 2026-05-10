@@ -21,7 +21,7 @@ Buscamos un costo mensual "plano" para que el margen de beneficio del ERP sea ma
 ## 3. Base de Datos en la Nube (Producción)
 - **Proveedor:** **Neon.tech** o **Supabase (Self-hosted o Cloud)**.
 - **Por qué:** Son bases de datos PostgreSQL balanceadas que escalan automáticamente según el tráfico.
-- **Aislamiento:** Un solo clúster de DB para todos los tenants utilizando **Row-Level Security (RLS)** y particionamiento mensual para datos masivos.
+- **Aislamiento:** Un solo clúster de DB para todos los tenants utilizando **Application-Level Security (ALS)** con Prisma $extends. No se utiliza Row-Level Security (RLS) porque Prisma ya filtra por tenantId automáticamente, y RLS añadiría overhead sin beneficio adicional (ver AD-01 en `architectural_decisions.md`).
 
 ## 4. Gestión de Backups (Estrategia 3-2-1)
 La seguridad de los datos contables es innegociable.

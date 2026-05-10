@@ -155,23 +155,46 @@ El IT pagado en compras a proveedores **no es creditble** en el IT del contribuy
 ## ICE (Impuestos de Consumo Específico)
 
 Productos con ICE tienen tasa variable según categoría:
-- Bebidas azucaradas
+- Bebidas azucaradas (según normativa)
 - Cigarrillos
 - Electrodomésticos
 - Otros
+
+### Cálculo
+
+ICE se calcula sobre la **base** del producto, no sobre el IVA.
+
+```
+Producto con base 1000 BOB + ICE 50%:
+
+Base:  1000.00 BOB
+ICE:    500.00 BOB (50% de base)
+IVA:    195.00 BOB (13% sobre 1000 + 500? Ver nota)
+Total: 1695.00 BOB
+```
+
+**Nota sobre IVA + ICE**: En algunos casos el IVA aplica sobre (base + ICE), en otros solo sobre base. **Consultar normativa vigente** — el sistema debe soportar ambos escenarios configurables por producto según categoría CAE.
 
 ### Asiento con ICE
 
 ```
 Venta producto con ICE (tasa 50% sobre base):
 
-DEBE: 1.1.1 Caja                2000000000n  // 2000 BOB
+DEBE: 1.1.1 Caja                1695000000n  // 1695 BOB
 HABER: 4.1.01 Ventas             1000000000n  // 1000 BOB (base)
-HABER: 2.1.05 ICE x Pagar        500000000n   // 500 BOB (50% de base)
-HABER: 2.1.01 IVA Dédito         130000000n   // 130 BOB (13% de 1000 + 500? No — solo sobre base no ICE)
+HABER: 2.1.05 ICE x Pagar         500000000n   // 500 BOB
+HABER: 2.1.01 IVA Dédito          195000000n   // 195 BOB
 ```
 
-**Nota**: El IVA aplica sobre el precio + ICE en algunos casos. Consultar normativa vigente.
+### Categorías CAE para ICE
+
+| CAE Code | Descripción | Tasa ICE típica |
+|----------|-------------|-----------------|
+| `ice_bebidas` | Bebidas azucaradas | 5-10% |
+| `ice_cigarrillos` | Cigarrillos | 50%+ |
+| `ice_electro` | Electrodomésticos | 10-20% |
+
+Las tasas específicas deben configurarse en `administracion/siat_config.md` por categoría CAE.
 
 ---
 
@@ -188,21 +211,19 @@ Según `product.caeCode`:
 
 Ver `inventario/cae.md` para CAE por producto.
 
-## ICE (Impuestos de Consumo Específico)
 
-Productos con ICE tienen tasa variable según categoría:
-- Bebidas azucaradas
-- Cigarrillos
-- Otros
-
-La cuenta de ICE es diferente a IVA/IT.
 
 ## Fiscalidad por Producto
 
 Según `product.caeCode`:
-- `iva`: aplica IVA 13% + IT 3%
-- `it`: aplica solo IT 3%
-- `ice`: aplica ICE + possibly IVA
-- `exempt`: nada
 
-Ver `inventario/cae.md` para CAE.
+| CAE Type | IVA | IT | ICE |
+|----------|-----|-----|-----|
+| `iva` | 13% | 3% | — |
+| `it` | — | 3% | — |
+| `ice` | 13% | — | Sí (se aplica sobre base según categoría) |
+| `exempt` | — | — | — |
+
+**Nota sobre ICE + IVA**: Cuando un producto tiene ICE, el IVA puede calcularse sobre (base + ICE) o solo sobre base según la normativa vigente. Configurar por categoría CAE en `administracion/siat_config.md`.
+
+Ver `inventario/cae.md` para CAE por producto.

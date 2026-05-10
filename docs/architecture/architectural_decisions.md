@@ -137,7 +137,7 @@ Elegimos **tablas independientes**.
 
 1. **Requisito legal Bolivia**: Libro IVA Compras/Ventas para envío electrónico a impuestos.gob.bo
 2. Cada subdiario tiene campos específicos (IVA débito/crédito en Compras/Ventas)
-3.迁移 independiente si cambia formato de envío a SUNAT
+3. Migración independiente si cambia formato de envío a SIAT
 4. Performance: queries sobre Libro Caja no afectanJournalEntry
 
 ### Schema

@@ -92,9 +92,13 @@ function subtract(a: MonetaryAmount, b: MonetaryAmount): MonetaryAmount {
 
 /**
  * Multiplicar MonetaryAmount por factor (ej: 1.13 para IVA)
+ * @example multiply({ value: 100000000n, currency: 'BOB' }, 1.13) → { value: 113000000n, currency: 'BOB' }
  */
 function multiply(amount: MonetaryAmount, factor: number): MonetaryAmount {
-  const result = (BigInt(amount.value) * BigInt(Math.round(factor * 1000))) / 1000n;
+  if (!Number.isFinite(factor)) throw new Error('Invalid factor');
+  // Convertir factor a entero evitando floating-point: 1.13 → 1130
+  const factorInt = Math.round(factor * 1000);
+  const result = (amount.value * BigInt(factorInt)) / 1000n;
   return { value: result, currency: amount.currency };
 }
 
