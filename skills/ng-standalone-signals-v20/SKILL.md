@@ -1,18 +1,18 @@
 ---
 name: ng-standalone-signals-v20
 description: >
-  Angular 20 Standalone Components + Signals patterns.
-  Trigger: When creating components, services, or pipes in Angular 20.
+  Angular 21 Standalone Components + Signals patterns.
+  Trigger: When creating components, services, or pipes in Angular 21.
 license: Apache-2.0
 metadata:
   author: gentleman-programming
   version: "1.0"
   scope: [frontend]
-  auto_invoke: "Creating components, services, or pipes in Angular 20"
+  auto_invoke: "Creating components, services, or pipes in Angular 21"
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
 
-# Frontend Angular 20 Standalone & Signals
+# Frontend Angular 21 Standalone & Signals
 
 ## Resumen
 Estándares para el frontend del ERP. Foco en rendimiento extremo (OnPush), reactividad moderna (Signals) y arquitectura limpia (Standalone).

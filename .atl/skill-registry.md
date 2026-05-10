@@ -12,7 +12,7 @@ See `_shared/skill-resolver.md` for the full resolution protocol.
 | Writing TypeScript types/interfaces | `typescript` | C:\Users\Marco\Downloads\git\my\skills\typescript\SKILL.md |
 | Creating or modifying entities, services, or modules in NestJS/Prisma | `nest-multi-tenant-core` | C:\Users\Marco\Downloads\git\my\skills\nest-multi-tenant-core\SKILL.md |
 | Adding NestJS controllers, DTOs, or validations | `nest-performance-nestia` | C:\Users\Marco\Downloads\git\my\skills\nest-performance-nestia\SKILL.md |
-| Creating components, services, or pipes in Angular 20 | `ng-standalone-signals-v20` | C:\Users\Marco\Downloads\git\my\skills\ng-standalone-signals-v20\SKILL.md |
+| Creating components, services, or pipes in Angular 21 | `ng-standalone-signals-v21` | C:\Users\Marco\Downloads\git\my\skills\ng-standalone-signals-v21\SKILL.md |
 | Implementing feature, Fixing bug, Refactoring code, Working on task, Modifying component | `tdd` | C:\Users\Marco\Downloads\git\my\skills\tdd\SKILL.md |
 | After creating or modifying a skill | `skill-sync` | C:\Users\Marco\Downloads\git\my\skills\skill-sync\SKILL.md |
 
@@ -59,10 +59,10 @@ Pre-digested rules per skill. Delegators copy matching blocks into sub-agent pro
 - AOT validation: Typia generates validation code at compile time (zero runtime overhead)
 - For manual validation: `typia.assert<T>(input)` or `typia.is<T>(input)`
 
-### ng-standalone-signals-v20
+### ng-standalone-signals-v21
 - NEVER use `NgModule` — every component MUST be `standalone: true`
 - Use `signal()`, `computed()`, `effect()` for local state — NEVER BehaviorSubject
-- Input/output: use `input()` and `output()` (Angular 20+)
+- Input/output: use `input()` and `output()` (Angular 21+)
 - All components MUST use `changeDetection: ChangeDetectionStrategy.OnPush`
 - PROHIBITED: `*ngIf`, `*ngFor`, `*ngSwitch` — use `@if`, `@for`, `@switch`
 - Inject services with `inject()` function

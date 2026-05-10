@@ -2,7 +2,7 @@
 
 ## Technical Approach
 
-Refactor ShellComponent from `@Input()` pattern to Angular 20 route-based layout using a `LayoutService` signal. Pages become "dumb" — ShellComponent auto-injects from `route.data.layout` via `Router.events`. Dashboard and admin pages remove manual `<app-shell>` wrapper.
+Refactor ShellComponent from `@Input()` pattern to Angular 21 route-based layout using a `LayoutService` signal. Pages become "dumb" — ShellComponent auto-injects from `route.data.layout` via `Router.events`. Dashboard and admin pages remove manual `<app-shell>` wrapper.
 
 ## Architecture Decisions
 
@@ -16,7 +16,7 @@ Refactor ShellComponent from `@Input()` pattern to Angular 20 route-based layout
 
 **Choice**: `sidebarCollapsed = signal(false)` with localStorage persistence via effect
 **Alternatives considered**: BehaviorSubject (Angular signals native), NgRx (overkill for one signal), component-local state with @Output
-**Rationale**: Signal is the Angular 20 idiomatic approach. localStorage persistence survives navigation without Vuex/NgRx overhead. Error handling via try/catch around localStorage (private browsing fallback).
+**Rationale**: Signal is the Angular 21 idiomatic approach. localStorage persistence survives navigation without Vuex/NgRx overhead. Error handling via try/catch around localStorage (private browsing fallback).
 
 ### Decision: Route data shape for layout config
 

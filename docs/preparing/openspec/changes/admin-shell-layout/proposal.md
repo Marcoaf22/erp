@@ -2,7 +2,7 @@
 
 ## Intent
 
-Refactorir el layout de páginas autenticadas al patrón Angular 20: `ShellComponent` lee `route.data.layout` via `Router.events` y pages quedan "dumb" sin wrapper manual. Actualmente cada página hace `@Input()` manually wrapping — viola el patrón y genera inconsistencias (UserListComponent sin shell, color bug #333).
+Refactorir el layout de páginas autenticadas al patrón Angular 21: `ShellComponent` lee `route.data.layout` via `Router.events` y pages quedan "dumb" sin wrapper manual. Actualmente cada página hace `@Input()` manually wrapping — viola el patrón y genera inconsistencias (UserListComponent sin shell, color bug #333).
 
 ## Scope
 
@@ -56,7 +56,7 @@ export class ShellComponent {
 }
 ```
 
-### New Pattern (Angular 20 route-based)
+### New Pattern (Angular 21 route-based)
 ```typescript
 // LayoutService — signal state
 @Injectable({ providedIn: 'root' })

@@ -70,5 +70,5 @@ ng test
 ## Related Skills
 
 - `nest-multi-tenant-core` - Backend NestJS + Prisma patterns
-- `ng-standalone-signals-v20` - Frontend Angular patterns
+- `ng-standalone-signals-v21` - Frontend Angular patterns
 - `nest-performance-nestia` - NestJS AOT validation

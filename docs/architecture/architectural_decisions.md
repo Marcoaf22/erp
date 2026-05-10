@@ -358,13 +358,13 @@ compras/
 
 | Campo | Valor |
 |-------|-------|
-| **Decisión** | Angular 20+ + PrimeNG 21+ + TailwindCSS 4.x |
+| **Decisión** | Angular 21+ + PrimeNG 21+ + TailwindCSS 4.x |
 | **Fecha** | 2026-05-10 |
 | **Proyecto** | Gentleman.Dots ERP |
 
 ### Contexto
 
-El README.md original solo listaba "Angular 20+" sin mencionar las librerías UI.
+El README.md original solo listaba "Angular 21+" sin mencionar las librerías UI.
 
 ### Análisis
 

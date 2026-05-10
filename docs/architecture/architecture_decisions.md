@@ -38,9 +38,9 @@ El sistema ha evolucionado de roles fijos a un sistema de permisos dinámicos:
 - **Respaldo Nube:** Backups automáticos PITR (Point-in-Time Recovery).
 - **Exportación:** Capacidad de exportación de datos maestros por empresa.
 
-## 5. Frontend (Angular 20)
+## 5. Frontend (Angular 21)
 
-- **Arquitectura:** Angular 20 con Signals (Zoneless).
+- **Arquitectura:** Angular 21 con Signals (Zoneless).
 - **Consumo API:** SDK generado por Nestia para sincronización total de tipos.
 
 ---

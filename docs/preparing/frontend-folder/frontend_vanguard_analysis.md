@@ -22,7 +22,7 @@ Si evaluamos el mercado no por "qué es más estable", sino estrictamente por **
   - Fueron los primeros en entender que la reactividad debía ser fina (Signals/Refs) y que el empaquetado (Webpack) era demasiado lento.
   - Las herramientas para desarrollo (Vue DevTools) son espectaculares. El marco de trabajo Nuxt ofrece una de las arquitecturas de Server-Side Rendering (SSR) más elegantes del mundo, sintiéndose mucho más ordenado y menos experimental que las últimas arquitecturas de Next.js.
 
-## 🥉 El Gigante Renovado (La Vanguardia del "Enterprise"): Angular 20
+## 🥉 El Gigante Renovado (La Vanguardia del "Enterprise"): Angular 21
 
 **Veredicto:** Angular estuvo varios años **rezagado** en la vanguardia. Sus competidores eran más rápidos y ligeros. Sin embargo, en el último año, el equipo de Google pegó un golpe en la mesa drástico.
 
@@ -43,4 +43,4 @@ Si evaluamos el mercado no por "qué es más estable", sino estrictamente por **
 ### Resumen para tu ERP:
 
 - Si tu obsesión es **tener las interfaces de usuario de aspecto más moderno** ("Premium Design", Glassmorphism, Shadcn) y tener las animaciones de mayor vanguardia mundial usando las herramientas que dicta el mercado actual: **Tienes que usar React (Next.js / Vite) + Tailwind**.
-- Si tú quieres usar **tecnología de vanguardia madurada que garantiza estructura y orden a prueba de bombas** a costa de no tener el "nuevo juguete experimental que salió ayer": **Angular 20**.
+- Si tú quieres usar **tecnología de vanguardia madurada que garantiza estructura y orden a prueba de bombas** a costa de no tener el "nuevo juguete experimental que salió ayer": **Angular 21**.

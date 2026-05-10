@@ -68,15 +68,10 @@ INCONSISTENCIA CRÍTICA en transacción atómica vs. eventual consistency
 **Archivo**: `docs/README.md` línea 48
 
 ```
-El README.md lista Angular 20+ pero NO menciona:
-- PrimeNG (librería UI principal)
-- TailwindCSS (styling)
+El README.md lista Angular 21+ con PrimeNG 21+ y TailwindCSS 4.x
 ```
 
-**Recomendación**: Actualizar línea 48:
-```
-Frontend: Angular 20+ (Standalone, Signals, OnPush) + PrimeNG 21+ + TailwindCSS 4.x
-```
+**Recomendación**: Ya resuelta — README.md actualizado con Angular 21+ + PrimeNG 21+ + TailwindCSS 4.x
 
 ---
 

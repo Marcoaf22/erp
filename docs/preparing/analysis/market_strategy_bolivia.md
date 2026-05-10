@@ -78,4 +78,4 @@ Se propone un modelo SaaS (Software as a Service) con tres niveles de suscripci�
 
 1.  **Módulo Fiscal Desacoplado:** Crear un microservicio o módulo independiente en NestJS para la facturación. Esto permite cambiar de proveedor de API sin afectar el resto del sistema.
 2.  **Feature Flags:** Implementar una lógica en la base de datos que habilite o deshabilite módulos según el plan (tenant_id) contratado por el cliente.
-3.  **Velocidad como Diferenciador:** Utilizar la rapidez de Bun y Angular 20 (Signals) para ofrecer una experiencia de usuario superior a los sistemas actuales en Bolivia.
+3.  **Velocidad como Diferenciador:** Utilizar la rapidez de Bun y Angular 21 (Signals) para ofrecer una experiencia de usuario superior a los sistemas actuales en Bolivia.

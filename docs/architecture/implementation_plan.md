@@ -41,9 +41,9 @@ Para evitar mezclar datos de clientes diferentes, implementaremos un patrón de 
 
 ---
 
-## 2. El Frontend (Angular 20)
+## 2. El Frontend (Angular 21)
 
-Dado que tenemos las reglas (Angular 20, OnPush, @if/@for, sin Reactive Forms por ahora, y un menú específico), propongo un diseño por sub-dominios funcionales.
+Dado que tenemos las reglas (Angular 21, OnPush, @if/@for, sin Reactive Forms por ahora, y un menú específico), propongo un diseño por sub-dominios funcionales.
 
 **Estructura de Carpetas:**
 
@@ -62,7 +62,7 @@ Dado que tenemos las reglas (Angular 20, OnPush, @if/@for, sin Reactive Forms po
 **Componentes Clave (Frontend):**
 
 - **Interceptor JWT:** Envío automático del Token de acceso.
-- **Signal Store de Sesión:** Gestión de estado reactiva con Angular 20 Signals para datos de sesión y tenant.
+- **Signal Store de Sesión:** Gestión de estado reactiva con Angular 21 Signals para datos de sesión y tenant.
 - **Optimización:** Minimización de requests mediante cache local de datos maestros globales.
 
 ---

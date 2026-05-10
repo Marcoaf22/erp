@@ -2,7 +2,7 @@
 
 ## Stack Tecnológico
 
-Implementado en **Angular 20+** con:
+Implementado en **Angular 21** con:
 
 | Concepto | Implementación |
 |----------|----------------|
