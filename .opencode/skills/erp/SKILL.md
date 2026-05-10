@@ -60,6 +60,13 @@ ng test
 - **Multi-tenancy**: `AsyncLocalStorage` + automatic filter in PrismaService
 - **Repository Pattern**: Services → Repositories → Prisma (never direct access)
 
+## References
+
+- [Multi-agent analysis: Admin Module User Form](docs/backend/analisis-administracion.md)
+- [Database migration guide](docs/backend/database-migration.md)
+- [Architecture decisions](docs/architecture/architecture_decisions.md)
+- [Project scope](docs/project_scope/)
+
 ## Related Skills
 
 - `nest-multi-tenant-core` - Backend NestJS + Prisma patterns

@@ -134,15 +134,6 @@ Antes de editar:
 
 - leer el codigo relacionado
 - entender el patron existente
-- revisar si ya existe utilidad similar
-- confirmar impacto en tenant, dinero, soft delete y auditoria
-
-Al editar:
-
-- hacer cambios minimos y enfocados
-- no renombrar ni reorganizar sin necesidad real
-- no corregir cosas no relacionadas en el mismo cambio
-- no agregar dependencias sin justificarlo
 
 Despues de editar:
 
@@ -176,53 +167,6 @@ Los tests deben cubrir especialmente:
 - No crear artefactos auxiliares fuera del repositorio.
 - Preferir scripts mantenibles y explicitos sobre soluciones opacas.
 
-## Roles especializados
-
-### 1. DB Architect
-
-- Mision: garantizar que la base de datos sea escalable, segura y consistente.
-- Foco tecnico: Prisma Client Extensions, PostgreSQL, UUID v7, estrategias de indexacion y soft delete.
-- Mandatos:
-  - validar filtrado por `tenantId` en toda consulta
-  - asegurar `BigInt` con escala `1_000_000` para dinero
-  - supervisar `deleted_at` y consistencia de datos historicos
-
-### 2. Backend Specialist
-
-- Mision: desarrollar servicios de alta velocidad y baja latencia.
-- Foco tecnico: NestJS, Bun, Nestia/Typia y `AsyncLocalStorage`.
-- Mandatos:
-  - mantener monolito modular
-  - garantizar propagacion correcta del tenant context
-  - evitar transformaciones costosas de datos
-
-### 3. Frontend Specialist
-
-- Mision: crear una experiencia de usuario fluida y reactiva.
-- Foco tecnico: Angular 20, Signals, Standalone Components y control flow moderno.
-- Mandatos:
-  - usar `OnPush` por defecto
-  - gestionar estado global con Signals
-  - implementar validacion preventiva en cliente
-
-### 4. Business and Financial Auditor
-
-- Mision: salvaguardar la logica de negocio y la precision contable.
-- Foco tecnico: reglas ERP, calculos financieros y auditoria de procesos.
-- Mandatos:
-  - verificar ausencia de errores de redondeo
-  - asegurar folios legibles y unicos por tenant
-  - validar cumplimiento de `docs/project_scope/`
-
-### 5. DevOps and Infrastructure Specialist
-
-- Mision: garantizar infraestructura escalable y segura.
-- Foco tecnico: Docker, Kubernetes, Terraform, AWS y CI/CD.
-- Mandatos:
-  - no romper garantias multi-tenant en despliegues
-  - preservar convenciones de dinero y soft delete
-  - mantener pipelines trazables y reproducibles
-
 ## Criterio de decision
 
 Ante multiples opciones, elegir en este orden:
@@ -252,6 +196,25 @@ Al reportar trabajo realizado:
 - incluir riesgos o validaciones pendientes solo si son reales
 - mantener la respuesta breve, tecnica y clara
 
+## Specialised Subagents
+
+Invoke these agents for focused work on specific technology areas:
+
+| Agent           | File                                                               | Use when                                                    |
+| --------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `orchestrator`  | [.agents/agents/orchestrator.md](.agents/agents/orchestrator.md)   | Primary agent - coordinates all others, synthesizes results |
+| `erp-specialist` | [.agents/agents/erp-specialist.md](.agents/agents/erp-specialist.md) | ERP patterns, architecture, domain logic coordination       |
+| `accounting-specialist` | [.agents/agents/accounting-specialist.md](.agents/agents/accounting-specialist.md) | Double-entry, SIAT Bolivia, financial reports              |
+| `backend`       | [.agents/agents/backend.md](.agents/agents/backend.md)             | NestJS, Bun, Prisma, API, multi-tenant services             |
+| `frontend`      | [.agents/agents/frontend.md](.agents/agents/frontend.md)           | Angular 21, PrimeNG, TailwindCSS, Signals                  |
+| `db-architect`  | [.agents/agents/db-architect.md](.agents/agents/db-architect.md)   | PostgreSQL, Prisma schema, migrations, indices              |
+| `devops`        | [.agents/agents/devops.md](.agents/agents/devops.md)               | Docker, CI/CD, infrastructure                               |
+| `qa`            | [.agents/agents/qa.md](.agents/agents/qa.md)                       | Jest, Karma, test patterns, coverage                        |
+| `security`      | [.agents/agents/security.md](.agents/agents/security.md)           | Auth, JWT, vulnerabilities, data exposure                   |
+| `code-reviewer` | [.agents/agents/code-reviewer.md](.agents/agents/code-reviewer.md) | Code quality, best practices, security audit                |
+| `performance`   | [.agents/agents/performance.md](.agents/agents/performance.md)     | NestJS perf, Angular bundle, DB queries                     |
+| `migrations`    | [.agents/agents/migrations.md](.agents/agents/migrations.md)       | Prisma migrate, rollbacks, data migrations                  |
+
 ---
 
 ## Available Skills
@@ -260,20 +223,21 @@ Use these skills for detailed patterns on-demand:
 
 ### Generic Skills (Any Project)
 
-| Skill | Description |
-|-------|-------------|
-| `typescript` | Const types, flat interfaces, utility types |
-| `tdd` | Test-Driven Development workflow |
-| `nest-performance-nestia` | NestJS AOT validation with Nestia/Typia |
-| `pytest` | Fixtures, mocking, markers |
+| Skill                     | Description                                 |
+| ------------------------- | ------------------------------------------- |
+| `typescript`              | Const types, flat interfaces, utility types |
+| `tdd`                     | Test-Driven Development workflow            |
+| `nest-performance-nestia` | NestJS AOT validation with Nestia/Typia     |
+| `pytest`                  | Fixtures, mocking, markers                  |
 
 ### Project-Specific Skills
 
-| Skill | Description |
-|-------|-------------|
-| `erp` | Project overview, component navigation |
-| `nest-multi-tenant-core` | Backend NestJS + Prisma multi-tenant patterns |
-| `ng-standalone-signals-v20` | Frontend Angular 20 Standalone + Signals |
+| Skill                       | Description                                   |
+| --------------------------- | --------------------------------------------- |
+| `erp`                       | Project overview, component navigation        |
+| `nest-multi-tenant-core`    | Backend NestJS + Prisma multi-tenant patterns |
+| `ng-standalone-signals-v20` | Frontend Angular 20 Standalone + Signals      |
+| `multi-agent-review`        | Collaborative multi-agent code review         |
 
 ---
 
@@ -281,11 +245,11 @@ Use these skills for detailed patterns on-demand:
 
 When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 
-| Action | Skill |
-|--------|-------|
-| Creating or modifying entities, services, or modules in NestJS/Prisma | `nest-multi-tenant-core` |
-| Creating components, services, or pipes in Angular 20 | `ng-standalone-signals-v20` |
-| Adding NestJS controllers, DTOs, or validations | `nest-performance-nestia` |
-| General ERP development questions | `erp` |
-| Implementing features, fixing bugs, or refactoring | `tdd` |
-| Writing TypeScript types/interfaces | `typescript` |
+| Action                                                                | Skill                     |
+| --------------------------------------------------------------------- | ------------------------- |
+| Creating or modifying entities, services, or modules in NestJS/Prisma | `nest-multi-tenant-core`  |
+| Adding NestJS controllers, DTOs, or validations                       | `nest-performance-nestia` |
+| General ERP development questions                                     | `erp`                     |
+| Implementing features, fixing bugs, or refactoring                    | `tdd`                     |
+| Writing TypeScript types/interfaces                                   | `typescript`              |
+| Multi-agent collaborative review (analizar con agentes, juicio)       | `multi-agent-review`      |
