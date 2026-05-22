@@ -20,12 +20,28 @@ Si una instruccion entra en conflicto con estos principios, se debe detener y ex
 
 ## Documentación del Proyecto
 
-La fuente de verdad del proyecto es `docs/project_scope/` y `docs/architecture/`.
+La fuente de verdad del proyecto es `docs/` y `docs/architecture/`.
 
+- `docs/` — documentación general, incluyendo README.md centralizado
 - `docs/project_scope/` — especificaciones de negocio por módulo
-- `docs/architecture/` — decisiones técnicas, AD-01 a AD-09
+- `docs/architecture/` — decisiones técnicas, AD-01 a AD-15
+- `docs/architecture/validators.md` — algoritmos NIT/CUF Bolivia
+- `docs/architecture/cross_domain_consolidation.md` — Party model, Folio service
+- `docs/architecture/frontend_architecture_redesign.md` — OnPush, Signals
+- `docs/architecture/infrastructure_production.md` — PgBouncer, BullMQ, Redis
+- `docs/architecture/ai_integration.md` — AI Gateway, RAG, OCR
 
 > **Regla**: Si el código contradice la documentación, priorizar la documentación y reportar la contradicción.
+
+---
+
+## Regla de Lectura de Archivos
+
+> **CRÍTICO**: Cuando vayas a editar, crear o revisar archivos, SIEMPRE leé el archivo del filesystem ANTES de actuar. No confíes en contexto previo, memoria de sesión, ni deducciones de sesiones anteriores.
+
+Cuando detectes una contradicción entre lo que "recordás" y lo que muestra el archivo, el archivo del filesystem siempre gana.
+
+Esta regla existe porque Sessions pueden perder contexto, archivos pueden cambiar, y deducciones basadas en sesiones previas pueden ser incorrectas.
 
 ---
 
@@ -66,6 +82,8 @@ Preferencias de implementacion:
 - Propagar contexto de tenant mediante `AsyncLocalStorage` (`ClsService`).
 - Centralizar acceso al tenant actual cuando ya exista mecanismo en el proyecto.
 - El tenantId DEBE venir del JWT, nunca del header `x-tenant-id`.
+
+**SEGURIDAD CRÍTICA**: No usar `x-tenant-id` header bajo ninguna circunstancia. Si existe middleware que lee este header, eliminarlo inmediatamente. El header puede ser inyectado por atacantes para acceder datos de otros tenants.
 
 ---
 
@@ -214,7 +232,9 @@ Al reportar trabajo realizado:
 ```
 Backend:     NestJS + Bun + Prisma + Nestia/Typia (AOT validation)
 Frontend:    Angular 21+ (Standalone, Signals, OnPush) + PrimeNG 21+ + TailwindCSS 4.x
-Database:    PostgreSQL 15
+Database:    PostgreSQL 15 + PgBouncer (connection pooling)
+Queue:       Redis + BullMQ (event processing, DLQ)
+AI:          Qdrant (vector DB) + OpenAI/Anthropic gateway
 Container:   Docker + Docker Compose
 Auth:        CASL + JWT + 2FA
 ```
@@ -225,10 +245,11 @@ Auth:        CASL + JWT + 2FA
 
 > Ignorar estas reglas es **bug crítico multi-tenant**.
 
-| Regla                      | Detalle                                         | Referencia                                 |
-| -------------------------- | ----------------------------------------------- | ------------------------------------------ |
-| **Multi-tenancy**          | Toda query incluye `tenantId` explícito         | `docs/architecture/database_design.md`     |
-| **Dinero**                 | BigInt con factor `1_000_000` (6 decimales)     | `docs/architecture/helpers.md`             |
+| Regla                      | Detalle                                         | Referencia                                      |
+| -------------------------- | ----------------------------------------------- | ---------------------------------------------- |
+| **Multi-tenancy**          | Prisma `$extends` filtra `tenantId` automáticamente | `docs/architecture/database_design.md`     |
+| **JWT-only tenant**        | NO usar `x-tenant-id` header — extraer de JWT  | `docs/README.md` (CRÍTICO)                    |
+| **Dinero**                 | BigInt con factor `1_000_000` (6 decimales)     | `docs/architecture/helpers.md`                 |
 | **IDs**                    | UUID v7 (orden temporal, escalabilidad)         | `docs/architecture/domain_events.md`       |
 | **Validación AOT**         | Nestia/Typia en backend (no runtime)           | `docs/architecture/architectural_decisions.md` |
 | **Estado UI**              | Angular Signals (no polling)                    | `docs/project_scope/ventas/pos.md`         |
@@ -359,14 +380,17 @@ formatMonetary({ value: 150500000n, currency: "BOB" }); // → '150.50 BOB'
 
 ## Glosario
 
-| Término     | Significado                                        |
-| ----------- | -------------------------------------------------- |
-| ALS         | Application-Level Security — filtro en app, no RLS |
-| CAE         | Código de Actividad Económica — por producto       |
-| CUF         | Código Único de Facturación (SIAT)                 |
-| DLQ         | Dead Letter Queue — eventos fallidos               |
-| RC-IVA      | Régimen Complementario del IVA — retención 12.5%   |
-| Soft delete | Registro marcado con `deleted_at`, no eliminado    |
+| Término     | Significado |
+| ----------- | ----------- |
+| ALS | Application-Level Security — filtro en app, no RLS |
+| CAE | Código de Actividad Económica — por producto |
+| CUF | Código Único de Facturación (SIAT) |
+| DLQ | Dead Letter Queue — eventos fallidos |
+| RC-IVA | Régimen Complementario del IVA — retención 12.5% |
+| Soft delete | Registro marcado con `deleted_at`, no eliminado |
+| Party | Entidad unificada para Person/Organization con roles (Customer/Supplier/Employee) |
+| Folio | Número de documento seqüencial por tipo (factura, receipt, etc.) |
+| Engine | Componente reutilizable queextiende funcionalidad cross-dominio |
 
 ---
 
@@ -438,13 +462,18 @@ When performing these actions, ALWAYS invoke the corresponding skill FIRST:
 docs/
 ├── architecture/                      # Arquitectura y decisiones técnicas
 │   ├── project_objective.md
-│   ├── architectural_decisions.md
-│   ├── database_design.md             # ALS, soft delete, Prisma $extends
+│   ├── architectural_decisions.md     # AD-01 a AD-15
+│   ├── database_design.md           # ALS, soft delete, Prisma $extends
 │   ├── domain_events.md              # Contratos cross-módulo, non-blocking, DLQ
 │   ├── helpers.md                    # BigInt/Decimal para dinero
 │   ├── siat_integration.md           # SIAT completo (CUF, firma, QR)
 │   ├── repository-pattern.md
 │   ├── infrastructure.md
+│   ├── infrastructure_production.md  # PgBouncer, BullMQ, Redis, Qdrant
+│   ├── cross_domain_consolidation.md # Party model, Folio, validators
+│   ├── frontend_architecture_redesign.md # OnPush, Signals, Dynamic UI
+│   ├── ai_integration.md             # AI Gateway, RAG, OCR
+│   ├── validators.md                 # NIT/CUF algorithms
 │   ├── project_features.md
 │   ├── implementation_plan.md
 │   └── STRATEGIC_SCENARIOS.md

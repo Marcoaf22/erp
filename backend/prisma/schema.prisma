@@ -32,6 +32,9 @@ model tenant {
   exchangeRates      exchange_rate[]
   taxes              tax[]
   siatConfig         siat_config?
+  parties            party[]
+  folioSequences     folio_sequence[]
+  inventorySettings  inventory_settings?
 
   @@map("tenants")
 }
@@ -192,6 +195,260 @@ model tax {
 
   @@index([tenantId], name: "idx_tax_tenant_id")
   @@map("taxes")
+}
+
+// =============================================================================
+// PARTY (Persona u Organización - Centralized)
+// =============================================================================
+model party {
+  id                     String          @id @default(uuid())
+  tenantId               String          @map("tenant_id")
+  type                   PartyType       @default(ORGANIZATION)
+  identificationType     IdentificationType @map("identification_type")
+  identificationNumber   String          @map("identification_number")
+  name                   String
+  tradeName              String?         @map("trade_name")
+  taxProfile             TaxProfile      @default(IVA_RESPONSIBLE) @map("tax_profile")
+  isActive               Boolean         @default(true) @map("is_active")
+  createdAt              DateTime        @default(now()) @map("created_at")
+  updatedAt              DateTime        @updatedAt @map("updated_at")
+  deletedAt              DateTime?       @map("deleted_at")
+
+  tenant                 tenant          @relation(fields: [tenantId], references: [id])
+
+  // Role-based accounts
+  customerAccount        customer_account?
+  supplierAccount        supplier_account?
+  employeeAccount        employee_account?
+
+  // Contact info
+  addresses              address[]
+  contacts               contact[]
+
+  @@unique([tenantId, identificationNumber], name: "uq_party_tenant_id_number")
+  @@index([tenantId], name: "idx_party_tenant_id")
+  @@map("parties")
+}
+
+enum PartyType {
+  PERSON
+  ORGANIZATION
+}
+
+enum IdentificationType {
+  CI
+  NIT
+  PASSPORT
+  RUC
+}
+
+enum TaxProfile {
+  IVA_RESPONSIBLE
+  IVA_NON_RESPONSIBLE
+  SIMPLE
+}
+
+// =============================================================================
+// CUSTOMER ACCOUNT (Role-based - linked to Party)
+// =============================================================================
+model customer_account {
+  id                  String    @id @default(uuid())
+  partyId             String    @unique @map("party_id")
+  party               party     @relation(fields: [partyId], references: [id])
+
+  creditLimit         BigInt    @default(0) @map("credit_limit")
+  loyaltyPoints       Int       @default(0) @map("loyalty_points")
+  loyaltyTier         String    @default("BRONZE") @map("loyalty_tier")
+  preferredCurrency   String    @default("BOB") @map("preferred_currency")
+
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  @@index([partyId], name: "idx_customer_account_party_id")
+  @@map("customer_accounts")
+}
+
+// =============================================================================
+// SUPPLIER ACCOUNT (Role-based - linked to Party)
+// =============================================================================
+model supplier_account {
+  id                    String        @id @default(uuid())
+  partyId               String        @unique @map("party_id")
+  party                 party         @relation(fields: [partyId], references: [id])
+
+  supplierType          SupplierType  @default(NORMAL) @map("supplier_type")
+  paymentTermsDays      Int           @default(30) @map("payment_terms_days")
+  creditLimit           BigInt        @default(0) @map("credit_limit")
+  preferredCurrency     String        @default("BOB") @map("preferred_currency")
+  isRCIVAApplicable     Boolean       @default(false) @map("is_rciva_applicable")
+
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  @@index([partyId], name: "idx_supplier_account_party_id")
+  @@map("supplier_accounts")
+}
+
+enum SupplierType {
+  NORMAL
+  GRAN_CONTRIBUYENTE
+  INTERNATIONAL
+}
+
+// =============================================================================
+// EMPLOYEE ACCOUNT (Role-based - linked to Party)
+// =============================================================================
+model employee_account {
+  id              String    @id @default(uuid())
+  partyId         String    @unique @map("party_id")
+  party           party     @relation(fields: [partyId], references: [id])
+
+  employeeCode    String    @map("employee_code")
+  department      String
+  position        String
+  hireDate        DateTime  @map("hire_date")
+
+  // Link to auth User
+  userId          String?   @unique @map("user_id")
+  user            user?     @relation(fields: [userId], references: [id])
+
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([partyId], name: "idx_employee_account_party_id")
+  @@index([userId], name: "idx_employee_account_user_id")
+  @@map("employee_accounts")
+}
+
+// =============================================================================
+// ADDRESS (Reusable across Party, Branch, Warehouse)
+// =============================================================================
+model address {
+  id            String       @id @default(uuid())
+  tenantId      String       @map("tenant_id")
+
+  // Ownership (polymorphic - exactly one must be set)
+  partyId       String?      @map("party_id")
+  branchId      String?      @map("branch_id")
+  warehouseId   String?      @map("warehouse_id")
+
+  type          AddressType  @default(BILLING)
+
+  // Address fields
+  street        String
+  city          String
+  department    String        // Bolivia has 9 departments
+  postalCode    String?       @map("postal_code")
+  country       String        @default("Bolivia")
+
+  // Geo coordinates
+  latitude      Decimal?      @map("latitude")
+  longitude     Decimal?      @map("longitude")
+
+  isDefault     Boolean       @default(false) @map("is_default")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+
+  party         party?       @relation(fields: [partyId], references: [id])
+  branch        branch?      @relation(fields: [branchId], references: [id])
+
+  @@index([tenantId], name: "idx_address_tenant_id")
+  @@index([partyId], name: "idx_address_party_id")
+  @@index([branchId], name: "idx_address_branch_id")
+  @@map("addresses")
+}
+
+enum AddressType {
+  BILLING
+  SHIPPING
+  OFFICE
+  WAREHOUSE
+  DELIVERY
+}
+
+// =============================================================================
+// CONTACT (Contact info for Party)
+// =============================================================================
+model contact {
+  id            String    @id @default(uuid())
+  tenantId      String    @map("tenant_id")
+  partyId       String    @map("party_id")
+  party         party     @relation(fields: [partyId], references: [id])
+
+  name          String
+  role          String?   // Job title
+  email         String?
+  phone         String?
+  isPrimary     Boolean   @default(false) @map("is_primary")
+
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  @@index([tenantId], name: "idx_contact_tenant_id")
+  @@index([partyId], name: "idx_contact_party_id")
+  @@map("contacts")
+}
+
+// =============================================================================
+// FOLIO SEQUENCE (Centralized numbering)
+// =============================================================================
+model folio_sequence {
+  id                  String        @id @default(uuid())
+  tenantId            String        @map("tenant_id")
+  branchId            String        @map("branch_id")
+  documentType        DocumentType  @map("document_type")
+
+  currentNumber       Int           @default(0) @map("current_number")
+  prefix              String        @default("") // e.g., "FAC"
+  paddingLength       Int           @default(6) // "000001"
+  siatDocSectorCode   Int?          @map("siat_doc_sector_code")
+
+  isActive            Boolean       @default(true) @map("is_active")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  tenant              tenant        @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, branchId, documentType], name: "uq_folio_sequence_unique")
+  @@index([tenantId], name: "idx_folio_sequence_tenant_id")
+  @@map("folio_sequences")
+}
+
+enum DocumentType {
+  INVOICE
+  RECEIPT
+  CREDIT_NOTE
+  DEBIT_NOTE
+  PROFORMA
+  PURCHASE_ORDER
+  GOODS_RECEIPT
+}
+
+// =============================================================================
+// INVENTORY SETTINGS (Tenant-wide configuration)
+// =============================================================================
+model inventory_settings {
+  id                          String        @id @default(uuid())
+  tenantId                    String        @unique @map("tenant_id")
+  tenant                      tenant        @relation(fields: [tenantId], references: [id])
+
+  defaultCostingMethod        CostingMethod @default(AVERAGE) @map("default_costing_method")
+  allowNegativeStock         Boolean       @default(false) @map("allow_negative_stock")
+  autoReorderEnabled         Boolean       @default(true) @map("auto_reorder_enabled")
+  averageCostRecalculation   String        @default("ON_EACH_PURCHASE") @map("average_cost_recalculation")
+
+  createdAt                   DateTime      @default(now()) @map("created_at")
+  updatedAt                   DateTime      @updatedAt @map("updated_at")
+
+  @@map("inventory_settings")
+}
+
+enum CostingMethod {
+  FIFO
+  AVERAGE
+  SPECIFIC
 }
 
 // =============================================================================

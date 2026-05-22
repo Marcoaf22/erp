@@ -422,6 +422,216 @@ Agregamos **Docker + Docker Compose** al Tech Stack.
 
 ---
 
+---
+
+## AD-10: Unified Party Model with Role-Based Accounts
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | Party as central entity with CustomerAccount, SupplierAccount, EmployeeAccount |
+| **Descartado** | Separate Customer/Supplier models with overlap |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### Contexto
+
+Cycle 1 review identified that Customer (Ventas) and Supplier (Compras) have duplicate fields (name, nit, email, phone, address). A supplier can also be a customer. An employee can also be a customer.
+
+### Análisis
+
+**Separate Models (Customer/Supplier):**
+- Simpler initial design
+- Duplication of fields
+- No unified view of a person
+
+**Unified Party + Role Tables:**
+- One Party per person/org
+- CustomerAccount, SupplierAccount, EmployeeAccount as separate tables
+- Allows same NIT to be both Customer and Supplier with different data
+- Clean queries per role
+
+### Decisión
+
+Elegimos **Party + Role tables**.
+
+### Justificación
+
+1. A person can be Customer AND Supplier AND Employee — same Party
+2. Different data per role (credit limit for customer, payment terms for supplier)
+3. Unified address model reusable across roles
+4. Migration path exists: backfill existing Customer/Supplier to Party
+
+### Schema
+
+```prisma
+Party {
+  id, tenantId, type, identificationNumber, name
+  // Links to CustomerAccount, SupplierAccount, EmployeeAccount
+}
+
+CustomerAccount { partyId, creditLimit, loyaltyPoints }
+SupplierAccount { partyId, supplierType, paymentTermsDays }
+EmployeeAccount { partyId, employeeCode, department }
+```
+
+---
+
+## AD-11: NIT Validation via Módulo 11 Algorithm
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | Implement Módulo 11 digit verifier for Bolivia NIT |
+| **Descartado** | No validation / Regex only |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### Contexto
+
+Cycle 1 identified NIT validation algorithm missing. Bolivia NIT format is 8 digits + hyphen + verifier digit.
+
+### Algoritmo
+
+1. NIT: `12345678-9`
+2. Weights: 2, 3, 4, 5, 6, 7, 8, 9 (applied right to left to digits)
+3. Sum = Σ(digit_i × weight_i)
+4. Remainder = sum % 11
+5. Expected verifier = (11 - remainder) % 11 (0 becomes '0', not '11')
+6. Compare with last digit
+
+### Implementación
+
+```typescript
+function validateNIT(nit: string): boolean {
+  // Returns true if valid
+}
+```
+
+---
+
+## AD-12: Centralized Folio Service
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | FolioService as central atomic sequence manager |
+| **Descartado** | Each module manages its own sequence |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### Contexto
+
+Each module currently manages document numbering. SIAT requires strict sequencing — race conditions across modules would cause SIAT rejections.
+
+### Solución
+
+FolioSequence model with atomic increment:
+
+```sql
+UPDATE folio_sequences SET current_number = current_number + 1
+WHERE tenant_id = ? AND branch_id = ? AND document_type = ?
+RETURNING current_number;
+```
+
+### Beneficios
+
+1. Atomic, thread-safe numbering
+2. Single source of truth for SIAT validation
+3. Consistent format across all documents
+4. Centralized audit trail
+
+---
+
+## AD-13: Inventory Costing Methods (FIFO, Average, Specific)
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | Support FIFO, Average, and Specific Identification costing |
+| **Descartado** | Single method (FIFO only) |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### Métodos
+
+| Método | Uso | Fórmula |
+|--------|-----|---------|
+| FIFO | Default for expiration-sensitive (pharma, food) | Oldest lot consumed first |
+| AVERAGE | General merchandise | Weighted avg = Σ(qty × cost) / Σ(qty) |
+| SPECIFIC | High-value items with lot tracking | User assigns lot to sale |
+
+### Implementación
+
+```typescript
+// InventorySettings per tenant
+defaultCostingMethod: 'FIFO' | 'AVERAGE' | 'SPECIFIC'
+allowNegativeStock: boolean
+```
+
+---
+
+## AD-14: Invoice State Machine with SIAT Integration
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | Explicit state machine for invoice lifecycle |
+| **Descartado** | Simple boolean flags |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### States
+
+```
+DRAFT → PENDING → VALIDATING → ISSUED
+                    ↓
+              REJECTED / RETRYING → EXPIRED_RETRY
+```
+
+### Transitions Validated
+
+```typescript
+const VALID_TRANSITIONS = {
+  DRAFT: ['PENDING'],
+  PENDING: ['VALIDATING', 'REJECTED', 'RETRYING'],
+  VALIDATING: ['ISSUED', 'REJECTED'],
+  REJECTED: ['PENDING', 'DRAFT'],
+  RETRYING: ['PENDING', 'EXPIRED_RETRY', 'ISSUED', 'REJECTED'],
+  ISSUED: ['ANNOUNCED'],
+  ANNOUNCED: ['VOIDED'],
+  EXPIRED_RETRY: ['PENDING']
+};
+```
+
+---
+
+## AD-15: Cross-Tenant Isolation Violation Pattern
+
+| Campo | Valor |
+|-------|-------|
+| **Decisión** | Explicit CrossTenantIsolationViolation exception on all cross-entity operations |
+| **Descartado** | Implicit checks / rely on tenantId filters only |
+| **Fecha** | 2026-05-10 |
+| **Proyecto** | Gentleman.Dots ERP |
+
+### Validación Points
+
+Every cross-domain operation validates tenantId equality:
+
+```typescript
+// Transfer
+if (fromWarehouse.tenantId !== toWarehouse.tenantId)
+  throw CrossTenantIsolationViolation()
+
+// Sale  
+if (customer.tenantId !== branch.tenantId)
+  throw CrossTenantIsolationViolation()
+```
+
+### Error Response
+
+- Log full details
+- Alert security team
+- Return 403 (no tenant info leaked)
+
+---
+
 ## Resumen de Decisiones
 
 | ID | Decisión | Estado |
@@ -435,6 +645,12 @@ Agregamos **Docker + Docker Compose** al Tech Stack.
 | AD-07 | Módulo Compras completo | ✅ Creado |
 | AD-08 | PrimeNG + TailwindCSS en Tech Stack | ✅ Actualizado |
 | AD-09 | Docker en Tech Stack | ✅ Actualizado |
+| AD-10 | Unified Party Model | ✅ Documentado |
+| AD-11 | NIT Validation (Módulo 11) | ✅ Documentado |
+| AD-12 | Centralized Folio Service | ✅ Documentado |
+| AD-13 | Inventory Costing Methods | ✅ Documentado |
+| AD-14 | Invoice State Machine | ✅ Documentado |
+| AD-15 | Cross-Tenant Validation | ✅ Documentado |
 
 ---
 
